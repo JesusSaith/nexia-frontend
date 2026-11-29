@@ -22,7 +22,7 @@ Este documento explica cómo está armado, cómo fluye cada proceso y qué queda
 - Publicado en Cloudflare Workers (`wrangler.jsonc`, solo archivos estáticos). Desde `app.nexiacitas.com` llama a `api.nexiacitas.com` (mismo sitio: la cookie de sesión funciona y no hay problemas de CORS). Sin dominio propio no hay `/api`, así que en `*.workers.dev` no se puede iniciar sesión.
 - La sesión es un JWT en una cookie `httpOnly` (`access_token`).
 
-**Roles:** `owner` (dueña), `admin`, `staff` (colaboradora, con acceso solo a su agenda, sus clientes —en su menú— y su perfil) y `super_admin` (plataforma). La creación de cuentas para colaboradoras está apagada por ahora. Los permisos se aplican en la API, no solo ocultando pantallas (ver "Roles y permisos" en la sección 5).
+**Roles:** `owner` (dueña), `admin`, `staff` (colaboradora, con acceso solo a su agenda, sus clientes —en su menú— y su perfil) y `super_admin` (plataforma). La dueña o una administradora da acceso a una colaboradora desde Equipo → "Acceso al panel" (contraseña temporal; ver "Acceso del equipo" en la sección 3). Todavía no hay pantalla para crear cuentas `admin`. Los permisos se aplican en la API, no solo ocultando pantallas (ver "Roles y permisos" en la sección 5).
 
 ---
 
