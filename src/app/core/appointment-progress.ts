@@ -20,9 +20,10 @@ function parse(value: string): number {
 /**
  * Estado de la cita según su hora: por venir, en curso, terminó sin cobrar o finalizada.
  * Usa `ends_at` (incluye extras); si falta, cuenta `fallbackMinutes` o una hora.
+ * Si quien atendió la marcó con "Ya terminé", cuenta como terminada aunque la hora no haya pasado.
  */
 export function appointmentProgress(
-  item: Pick<Appointment, 'status' | 'starts_at' | 'ends_at' | 'needs_approval'>,
+  item: Pick<Appointment, 'status' | 'starts_at' | 'ends_at' | 'needs_approval' | 'finished'>,
   now: number = Date.now(),
   fallbackMinutes: number = DEFAULT_MINUTES,
 ): Progress {
@@ -43,7 +44,7 @@ export function appointmentProgress(
   }
   const start = parse(item.starts_at);
   const end = item.ends_at ? parse(item.ends_at) : start + fallbackMinutes * 60_000;
-  if (now >= end) {
+  if (now >= end || item.finished) {
     return { key: 'ended', label: 'Terminó · falta cobrar', icon: 'pending_actions', badge: 'badge-warn' };
   }
   if (now >= start) {

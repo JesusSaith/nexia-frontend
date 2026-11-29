@@ -543,6 +543,8 @@
         }
         @if (canChargeFromList(item)) {
           <button type="button" class="btn btn-secondary shrink-0 px-3!" (click)="chargeFromList(item)">Cobrar</button>
+        } @else if (canFinish(item)) {
+          <button type="button" class="btn btn-secondary shrink-0 px-3!" [disabled]="pendingId() === item.id" (click)="markFinished(item, true)">Ya terminé</button>
         }
       </li>
     }
@@ -947,6 +949,13 @@
             <button type="button" class="btn btn-primary h-12 w-full text-base" [disabled]="splitInvalid()" (click)="completeWithCharge(pop.appointment)">
               Cobrar {{ pesos(dueNow()) }} y completar
             </button>
+          } @else if (isStaff()) {
+            @if (waitingCharge(pop.appointment)) {
+              <p class="rounded-xl bg-accent-soft px-3 py-2 text-sm">Ya la marcaste como terminada. Falta que la cobre quien dirige el negocio o administra.</p>
+              <button type="button" class="btn btn-ghost h-12 w-full" (click)="markFinished(pop.appointment, false)">Quitar la marca de terminada</button>
+            } @else if (canFinish(pop.appointment)) {
+              <button type="button" class="btn btn-primary h-12 w-full text-base" (click)="markFinished(pop.appointment, true)">Ya terminé</button>
+            }
           } @else if (!isHold(pop.appointment.service_id)) {
             <button type="button" class="btn btn-primary h-12 w-full text-base" (click)="startCharge(pop.appointment)">Cobrar y completar</button>
           }
@@ -1024,7 +1033,7 @@
         <div>
           <span class="label">¿Cómo terminó?</span>
           <div class="flex flex-wrap gap-2" role="group" aria-label="Cómo terminó">
-            @for (option of fixOutcomes; track option.value) {
+            @for (option of fixChoices(); track option.value) {
               <button type="button" class="chip h-11!" [class.chip-on]="fixStatus() === option.value" [attr.aria-pressed]="fixStatus() === option.value" (click)="fixStatus.set(option.value)">{{ option.label }}</button>
             }
           </div>

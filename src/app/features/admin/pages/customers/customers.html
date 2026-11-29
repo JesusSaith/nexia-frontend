@@ -202,7 +202,7 @@
                   <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span class="max-w-full truncate text-sm font-medium text-ink">{{ client.full_name }}</span>
                     @if (client.visit_count === 0) {
-                      <span class="badge badge-info">Primera vez</span>
+                      <span class="badge badge-info">Aún sin visitas</span>
                     }
                     @if (!hasPhone(client)) {
                       <span class="badge badge-neutral">Sin celular</span>
@@ -382,7 +382,7 @@
 
     <div class="grid grid-cols-3 gap-2">
       <div class="rounded-xl border border-line px-3 py-2">
-        <p class="stat-label">Visitas</p>
+        <p class="stat-label">Visitas cobradas</p>
         <p class="nums text-lg font-semibold text-ink">{{ person.visit_count }}</p>
       </div>
       <div class="rounded-xl border border-line px-3 py-2">
