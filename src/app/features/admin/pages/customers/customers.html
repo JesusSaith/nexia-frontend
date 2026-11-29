@@ -15,7 +15,9 @@
         @if (clients().length) {
           <button mat-menu-item type="button" (click)="exportCsv()"><mat-icon>download</mat-icon><span>Descargar lista</span></button>
         }
-        <button mat-menu-item type="button" [disabled]="importing()" (click)="csvPhone.click()"><mat-icon>upload</mat-icon><span>{{ importing() ? 'Importando…' : 'Importar clientes' }}</span></button>
+        @if (canBulk()) {
+          <button mat-menu-item type="button" [disabled]="importing()" (click)="csvPhone.click()"><mat-icon>upload</mat-icon><span>{{ importing() ? 'Importando…' : 'Importar clientes' }}</span></button>
+        }
       </mat-menu>
       <button type="button" class="btn btn-primary" (click)="adding.set(!adding())">
         <mat-icon>person_add</mat-icon>
@@ -29,11 +31,13 @@
           <span class="hidden sm:inline">Descargar</span>
         </button>
       }
-      <label class="btn btn-ghost cursor-pointer" [class.opacity-50]="importing()" aria-label="Importar desde CSV">
-        <mat-icon>upload</mat-icon>
-        <span class="hidden sm:inline">{{ importing() ? 'Importando…' : 'Importar' }}</span>
-        <input type="file" accept=".csv,text/csv" class="sr-only" [disabled]="importing()" (change)="importCsv($event)" />
-      </label>
+      @if (canBulk()) {
+        <label class="btn btn-ghost cursor-pointer" [class.opacity-50]="importing()" aria-label="Importar desde CSV">
+          <mat-icon>upload</mat-icon>
+          <span class="hidden sm:inline">{{ importing() ? 'Importando…' : 'Importar' }}</span>
+          <input type="file" accept=".csv,text/csv" class="sr-only" [disabled]="importing()" (change)="importCsv($event)" />
+        </label>
+      }
       <button type="button" class="btn btn-primary" (click)="adding.set(!adding())">
         <mat-icon>person_add</mat-icon>
         Agregar {{ copy.text().client.toLowerCase() }}
@@ -84,7 +88,9 @@
         <button type="button" class="btn btn-primary" (click)="adding.set(true)"><mat-icon>person_add</mat-icon>Agregar {{ copy.text().client.toLowerCase() }}</button>
         <a routerLink="/admin/negocio" class="btn btn-secondary"><mat-icon>share</mat-icon>Compartir mi enlace de reservas</a>
       </div>
-      <p class="field-hint">¿Ya tienes una lista en Excel? Usa "Importar" (arriba) con un archivo CSV de nombre y teléfono.</p>
+      @if (canBulk()) {
+        <p class="field-hint">¿Ya tienes una lista en Excel? Usa "Importar" (arriba) con un archivo CSV de nombre y teléfono.</p>
+      }
     </div>
   } @else if (loaded()) {
     <!-- Filtros: una fila de chips con el número dentro. En celular se desliza de lado; en pantalla grande se acomoda en varias líneas. -->
@@ -520,16 +526,18 @@
       </section>
     }
 
-    <div class="border-t border-line pt-4">
-      <button type="button" class="btn btn-ghost w-full text-(--nx-bad-fg)" (click)="deleteClient()">
-        <mat-icon>delete</mat-icon>
-        Borrar sus datos
-      </button>
-      <p class="field-hint mt-1 text-center">Si te lo pide, la ley te obliga a borrar sus datos.</p>
-      @if (deleteError(); as message) {
-        <p class="field-error mt-1 text-center" role="alert">{{ message }}</p>
-      }
-    </div>
+    @if (canBulk()) {
+      <div class="border-t border-line pt-4">
+        <button type="button" class="btn btn-ghost w-full text-(--nx-bad-fg)" (click)="deleteClient()">
+          <mat-icon>delete</mat-icon>
+          Borrar sus datos
+        </button>
+        <p class="field-hint mt-1 text-center">Si te lo pide, la ley te obliga a borrar sus datos.</p>
+        @if (deleteError(); as message) {
+          <p class="field-error mt-1 text-center" role="alert">{{ message }}</p>
+        }
+      </div>
+    }
   </aside>
 }
     </div>
