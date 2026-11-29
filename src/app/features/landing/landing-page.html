@@ -50,7 +50,7 @@
         <p class="mt-5 max-w-md text-base text-ink-soft sm:text-lg">Tu página de reservas y tu agenda, en el celular.</p>
         <div class="mt-7 flex flex-col gap-3 sm:flex-row">
           <a href="#beta" (click)="openForm($event)" class="btn btn-primary">Pedir acceso</a>
-          <a class="btn btn-whatsapp" [href]="whatsappLink()" target="_blank" rel="noopener" (click)="openWhatsapp()"><mat-icon aria-hidden="true">chat</mat-icon>Escríbenos por WhatsApp</a>
+          <a class="btn btn-whatsapp max-sm:hidden" [href]="whatsappLink()" target="_blank" rel="noopener" (click)="openWhatsapp()"><mat-icon aria-hidden="true">chat</mat-icon>Escríbenos por WhatsApp</a>
         </div>
         @if (stats(); as st) {
           @if (st.spots_total > 0) {
@@ -64,7 +64,13 @@
             </div>
           }
         }
-        <button type="button" class="btn btn-ghost -ml-3 mt-2 px-3" (click)="openVideo()"><mat-icon aria-hidden="true">play_circle</mat-icon>Míralo en 20 segundos</button>
+        @if (showStats() && stats(); as st) {
+          <p class="mt-3 text-sm text-ink-soft"><strong class="text-ink">{{ st.appointments }}</strong> citas agendadas en <strong class="text-ink">{{ st.businesses }}</strong> negocios de la beta.</p>
+        }
+        <div class="mt-2 flex flex-wrap items-center gap-x-2">
+          <button type="button" class="btn btn-ghost -ml-3 px-3" (click)="openVideo()"><mat-icon aria-hidden="true">play_circle</mat-icon>Míralo en 20 segundos</button>
+          <a href="#explora" class="btn btn-ghost px-3" (click)="setExplore('calc')"><mat-icon aria-hidden="true">calculate</mat-icon>¿Cuánto pierdes por faltas?</a>
+        </div>
         <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
           @for (item of ['Gratis en la beta', 'Sin tarjeta', 'Tus datos son tuyos']; track item) {
             <li class="flex items-center gap-1"><mat-icon class="h-5! w-5! text-[20px]! text-accent" aria-hidden="true">check_circle</mat-icon>{{ item }}</li>
@@ -169,9 +175,6 @@
 
       <!-- Cifras y agenda del día: debajo del celular en pantallas chicas -->
       <div class="hero-in md:col-start-1 md:row-start-3" style="--d: .2s">
-        @if (showStats() && stats(); as st) {
-          <p class="mt-6 text-sm text-ink-soft"><strong class="text-ink">{{ st.appointments }}</strong> citas agendadas en <strong class="text-ink">{{ st.businesses }}</strong> negocios de la beta.</p>
-        }
         <!-- Hoy en tu agenda: las citas entran solas -->
         <div class="mt-8 max-w-sm rounded-2xl border border-b-4 border-ink bg-surface p-4 shadow-lg" role="status" aria-label="Ejemplo de agenda del día">
           <div class="flex items-center justify-between">
