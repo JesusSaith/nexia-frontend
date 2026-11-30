@@ -164,6 +164,11 @@ export class AppointmentsService {
     return this.http.put<Appointment>(`${this.apiBaseUrl}/appointments/${id}/status`, { status, ...charge });
   }
 
+  /** "Ya terminé" (o quitar la marca): deja la cita lista para cobrar sin tocar dinero. */
+  markFinished(id: number, finished: boolean): Observable<Appointment> {
+    return this.http.put<Appointment>(`${this.apiBaseUrl}/appointments/${id}/finished`, { finished });
+  }
+
   /** Nota privada de la última visita completada de la misma clienta. */
   lastNote(id: number): Observable<{ note: string | null; date: string | null }> {
     return this.http.get<{ note: string | null; date: string | null }>(`${this.apiBaseUrl}/appointments/${id}/last-note`);

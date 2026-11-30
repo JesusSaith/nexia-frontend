@@ -20,6 +20,13 @@ describe('appointmentProgress', () => {
     expect(state.label).toBe('Terminó · falta cobrar');
   });
 
+  it('con "Ya terminé" cuenta como terminada aunque la hora no haya pasado', () => {
+    const state = appointmentProgress({ ...base, finished: true }, at('10:20'));
+    expect(state.key).toBe('ended');
+    expect(state.label).toBe('Terminó · falta cobrar');
+    expect(appointmentProgress({ ...base, finished: false }, at('10:20')).key).toBe('live');
+  });
+
   it('sin ends_at usa la duración de respaldo', () => {
     const item = { ...base, ends_at: null };
     expect(appointmentProgress(item, at('10:50'), 45).key).toBe('ended');
