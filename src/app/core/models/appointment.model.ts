@@ -76,6 +76,8 @@ export interface Appointment {
   needs_approval?: boolean;
   /** El cliente dijo "Ya pagué" con el enlace de pago; falta revisar y aceptar. */
   paid_claim?: boolean;
+  /** Quien atendió ya la marcó con "Ya terminé": falta que la dueña o la administradora la cobre. */
+  finished?: boolean;
   /** Citas que son partes de una misma visita (varios servicios en dos horarios del mismo día) comparten este valor. */
   visit_group?: string | null;
 }

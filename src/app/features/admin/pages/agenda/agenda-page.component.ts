@@ -1848,7 +1848,39 @@ export class AgendaPageComponent {
 
   /** Puede cobrarse desde la lista: agendada, con precio ya acordado y sin anticipo ni aprobación pendientes. */
   protected canChargeFromList(item: Appointment): boolean {
-    return item.status === 'scheduled' && !item.needs_approval && !this.needsQuote(item);
+    return !this.isStaff() && item.status === 'scheduled' && !item.needs_approval && !this.needsQuote(item);
+  }
+
+  /** La colaboradora no cobra: marca "Ya terminé" y quien dirige o administra cobra. Solo en citas agendadas que ya empezaron. */
+  protected canFinish(item: Appointment): boolean {
+    return this.isStaff() && item.status === 'scheduled' && !item.needs_approval && !item.finished && !this.isHold(item.service_id) && this.progress(item).key !== 'upcoming';
+  }
+
+  /** Ya la marcó como terminada y falta que la cobren (se puede quitar la marca por si fue un error). */
+  protected waitingCharge(item: Appointment): boolean {
+    return this.isStaff() && item.status === 'scheduled' && !!item.finished;
+  }
+
+  protected markFinished(item: Appointment, finished: boolean): void {
+    if (this.pendingId() !== null) {
+      return;
+    }
+    this.pendingId.set(item.id);
+    this.appointmentsApi
+      .markFinished(item.id, finished)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.patchLocal({ ...item, ...updated });
+          this.pendingId.set(null);
+          this.toasts.show(finished ? 'Listo. Quedó como terminada y le avisamos a quien cobra.' : 'Quitamos la marca de terminada.');
+          this.refreshQuietly();
+        },
+        error: (error: unknown) => {
+          this.pendingId.set(null);
+          this.loadError.set(readError(error, 'No pudimos marcar la cita.'));
+        },
+      });
   }
 
   protected blockStyle(appointment: Appointment): { top: string; height: string } {
@@ -2533,6 +2565,9 @@ export class AgendaPageComponent {
   private productsLoaded = false;
 
   protected startCharge(appointment: Appointment): void {
+    if (this.isStaff()) {
+      return; // cobrar lo hace quien dirige el negocio o administra; el personal marca "Ya terminé"
+    }
     if (this.isHold(appointment.service_id)) {
       this.startSwap(appointment);
       return;
@@ -2703,8 +2738,13 @@ export class AgendaPageComponent {
     { value: 'cancelled', label: 'Cancelada' },
     { value: 'scheduled', label: 'Pendiente' },
   ];
+  /** El personal no marca "Se atendió" (eso es cobrar): para eso tiene "Ya terminé". */
+  protected readonly fixChoices = computed(() => (this.isStaff() ? this.fixOutcomes.filter((option) => option.value !== 'completed') : this.fixOutcomes));
 
   protected canCorrect(appointment: Appointment): boolean {
+    if (this.isStaff() && appointment.status === 'completed') {
+      return false; // una visita cobrada solo la corrige quien dirige el negocio o administra
+    }
     return appointment.status === 'completed' || appointment.status === 'no_show' || appointment.status === 'cancelled';
   }
 

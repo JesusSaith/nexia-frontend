@@ -16,6 +16,7 @@ const BY_KIND: Record<string, NoticeGroup> = {
   quote: 'bookings',
   accepted: 'bookings',
   payment: 'payments',
+  finished: 'payments',
   proof: 'payments',
   package: 'payments',
   deposit_expired: 'payments',
