@@ -93,7 +93,7 @@
       Filtros@if (serviceId() !== null || staffId() !== null) { <span class="badge badge-ok">activos</span> }
     </button>
     <div class="ml-auto w-full flex-wrap gap-2 sm:flex sm:w-auto" [class.flex]="filtersOpen()" [class.hidden]="!filtersOpen()">
-      <app-pick-field class="block w-full sm:w-44" [options]="filterServices()" [valueIn]="serviceId() ?? ''" placeholder="Todos los servicios" (picked)="pickFilterService($event)" />
+      <app-pick-field class="block w-full sm:w-56" [options]="filterServices()" [valueIn]="serviceId() ?? ''" placeholder="Todos los servicios" (picked)="pickFilterService($event)" />
       @if (!isStaff()) {
         <app-pick-field class="block w-full sm:w-44" [options]="filterStaff()" [valueIn]="staffId() ?? ''" [placeholder]="'Todo el equipo'" (picked)="pickFilterStaff($event)" />
       }
@@ -398,7 +398,7 @@
       <div [class]="currentView() === 'day' ? 'hidden md:block' : ''">
         <ng-container [ngTemplateOutlet]="dayList" [ngTemplateOutletContext]="{ $implicit: false }" />
       </div>
-      <p class="card-title mt-4">Horarios libres</p>
+      <p class="card-title mt-4">Horarios libres@if (pickedStaff(); as who) { · {{ who.full_name.split(' ')[0] }}}</p>
       @if (openTimes().length === 0) {
         <p class="mt-2 text-sm text-muted">Sin horarios libres este día.</p>
       } @else {
@@ -866,15 +866,23 @@
         @if (moving() === pop.appointment.id) {
           <div id="move-panel" class="flex flex-col gap-3 rounded-lg border border-line p-3">
             <p class="card-title">Cambiar a</p>
-            <div class="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
-              <label class="block">
-                <span class="label req">Día</span>
-                <app-date-field class="block" [fromToday]="true" [valueIn]="moveDate()" (picked)="pickMoveDate(pop.appointment, $event)" />
-              </label>
-              <label class="block">
-                <span class="label req">Hora</span>
+            <label class="block">
+              <span class="label req">Día</span>
+              <app-date-field class="block" [fromToday]="true" [valueIn]="moveDate()" (picked)="pickMoveDate(pop.appointment, $event)" />
+            </label>
+            <div>
+              <span class="label req">Hora@if (moveTime()) { · <span class="nums text-accent">{{ clock12(moveTime()) }}</span>}</span>
+              @if (moveTimes().length > 0) {
+                <div class="max-h-48 overflow-y-auto rounded-xl border border-line p-2" role="group" aria-label="Horas libres">
+                  <div class="grid grid-cols-3 gap-2">
+                    @for (time of moveTimes(); track time) {
+                      <button type="button" class="chip nums justify-center" [class.chip-on]="moveTime() === time" [attr.aria-pressed]="moveTime() === time" (click)="moveTime.set(time)">{{ clock12(time) }}</button>
+                    }
+                  </div>
+                </div>
+              } @else {
                 <app-time-field class="block" [options]="moveTimes()" [valueIn]="moveTime()" (picked)="moveTime.set($event)" />
-              </label>
+              }
             </div>
             @if (!isStaff()) {
               <label class="block">
@@ -886,7 +894,7 @@
             @if (moveError(); as message) {
               <p class="field-error" role="alert">{{ message }}</p>
             }
-            <div class="flex gap-2">
+            <div class="sticky bottom-0 flex gap-2 bg-surface pb-1 pt-2">
               <button type="button" class="btn btn-primary flex-1" [disabled]="!moveTime()" (click)="saveMove(pop.appointment)">Guardar cambio</button>
               <button class="btn btn-ghost" type="button" (click)="moving.set(null)">Cerrar</button>
             </div>
@@ -1365,11 +1373,14 @@
             <span class="label req">Fecha</span>
             <app-date-field class="block" formControlName="date" [allow]="bookableDay" />
           </label>
+          @if (dateWarning(); as warning) {
+            <p class="mt-2 rounded-xl badge-warn px-3 py-2 text-sm" role="status">{{ warning }}</p>
+          }
           @if (pastVisit()) {
             <p class="field-hint mt-1">Esa fecha ya pasó: se registrará como un servicio realizado, sin anticipo y sin avisarle al {{ copy.text().client.toLowerCase() }}.</p>
           }
           <div class="mt-3">
-            <span class="label req">Hora de inicio</span>
+            <span class="label req">Hora de inicio@if (form.controls.time.value) { · <span class="nums text-accent">{{ clock12(form.controls.time.value) }}</span>}</span>
             @if (customTime()) {
               <app-time-field class="block" formControlName="time" />
             } @else if (slotsReady() && slotTimes().length > 0) {

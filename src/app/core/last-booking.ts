@@ -4,6 +4,8 @@ export interface LastBooking {
   staff_id: number | null;
   service_name: string;
   staff_name: string | null;
+  /** Token de esa cita: sirve para dejar de ofrecerla si se canceló. */
+  token?: string;
 }
 
 export const LAST_BOOKING_KEY = 'nexia-last-booking';
@@ -26,6 +28,12 @@ export function lastBookingFor(raw: string | null, slug: string): LastBooking | 
 
 export function withLastBooking(raw: string | null, slug: string, booking: LastBooking): string {
   return JSON.stringify({ ...read(raw), [slug]: booking });
+}
+
+/** Quita lo recordado de ese negocio (al tocar "No soy yo" o si esa cita se canceló). */
+export function withoutLastBooking(raw: string | null, slug: string): string {
+  const { [slug]: _removed, ...rest } = read(raw);
+  return JSON.stringify(rest);
 }
 
 /**

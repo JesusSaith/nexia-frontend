@@ -9,7 +9,7 @@ import { usefulDescription } from '@core/service-card';
 import { scrollBehavior } from '@core/motion';
 import { liveTick } from '@core/live-tick';
 import { FAVORITES_KEY, clearFavorites, favoritesFirst, favoritesFor, toggleFavorite } from '@core/favorites';
-import { LAST_BOOKING_KEY, LastBooking, lastBookingFor, repeatable, withLastBooking } from '@core/last-booking';
+import { LAST_BOOKING_KEY, LastBooking, lastBookingFor, repeatable, withLastBooking, withoutLastBooking } from '@core/last-booking';
 import { LoyaltyCardComponent } from '@shared/components/loyalty-card/loyalty-card';
 import { Stepper } from '@shared/components/stepper/stepper';
 import { NgTemplateOutlet } from '@angular/common';
@@ -420,6 +420,7 @@ export class Booking {
       detail: `${this.formatMinutes(minutes)} · ${variable ? (price ? `desde ${this.formatPrice(price)}` : atVisitOnly ? 'precio en la cita' : 'precio por cotizar') : this.formatPrice(price)}`,
       who,
       when: slot ? `${this.formatDate(slot)} · ${this.formatTime(slot)}` : null,
+      whenShort: slot ? `${new Date(slot).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric' }).replace('.', '')} · ${this.formatTime(slot)}` : null,
       whenDay: slot ? this.formatDate(slot) : null,
       whenTime: slot ? this.formatTime(slot) : null,
     };
@@ -615,9 +616,9 @@ export class Booking {
     }
   }
 
-  /** En celular, baja hasta "¿Sumas otro servicio?" y la persona que atiende, que quedan fuera de la pantalla. */
+  /** Baja hasta "¿Sumas otro servicio?" y la persona que atiende, si quedan fuera de la pantalla (celular y escritorio). */
   private scrollToNext(): void {
-    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 639px)').matches) {
+    if (typeof window === 'undefined') {
       return;
     }
     setTimeout(() => {
@@ -670,6 +671,8 @@ export class Booking {
 
   protected goToSchedule(): void {
     if (!this.canChooseSchedule()) {
+      // El botón de abajo dice "Elige quién te atiende": al tocarlo lleva a esa parte en vez de no hacer nada.
+      this.scrollToNext();
       return;
     }
     this.moveTo(2);
@@ -725,6 +728,21 @@ export class Booking {
       return 'Mañana';
     }
     return new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric' }).format(new Date(`${iso}T12:00:00`));
+  }
+
+  /** El siguiente día con horarios (dentro del mes a la vista), para no buscarlo a mano cuando el día elegido está cerrado o lleno. */
+  protected readonly nextOpenDay = computed(() => [...this.openDays()].filter((day) => day > this.date()).sort()[0] ?? null);
+
+  protected nextOpenLabel(): string {
+    const day = this.nextOpenDay();
+    return day ? new Date(`${day}T12:00:00`).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '') : '';
+  }
+
+  protected goToNextOpenDay(): void {
+    const day = this.nextOpenDay();
+    if (day) {
+      this.onDate(day);
+    }
   }
 
   protected onDate(value: string): void {
@@ -1286,6 +1304,7 @@ export class Booking {
         staff_id: appointment.staff_id ?? null,
         service_name: appointment.service_name,
         staff_name: appointment.staff_name ?? null,
+        token,
       };
       localStorage.setItem(LAST_BOOKING_KEY, withLastBooking(localStorage.getItem(LAST_BOOKING_KEY), this.slug, last));
       this.lastTick.update((n) => n + 1);
@@ -1312,6 +1331,21 @@ export class Booking {
     return { service, member, label: member ? `${service.name} con ${member.full_name}` : service.name };
   });
   private readonly lastTick = signal(0);
+
+  private forgetLastIfCancelled(cancelled: Set<string>): void {
+    if (!cancelled.size) {
+      return;
+    }
+    try {
+      const last = lastBookingFor(localStorage.getItem(LAST_BOOKING_KEY), this.slug);
+      if (last?.token && cancelled.has(last.token)) {
+        localStorage.setItem(LAST_BOOKING_KEY, withoutLastBooking(localStorage.getItem(LAST_BOOKING_KEY), this.slug));
+        this.lastTick.update((n) => n + 1);
+      }
+    } catch {
+      // Sin almacenamiento: no hay nada que olvidar.
+    }
+  }
 
   protected repeatLast(): void {
     const again = this.again();
@@ -1351,16 +1385,21 @@ export class Booking {
       .subscribe((results) => {
         const visible: UpcomingVisit[] = [];
         const drop = new Set<string>();
+        const cancelled = new Set<string>();
         for (const result of results) {
           const detail = result.detail;
           if (!detail) {
             if ('gone' in result && result.gone) {
               drop.add(result.row.token);
+              cancelled.add(result.row.token);
             }
             continue;
           }
           if (detail.is_cancelled || detail.is_past || detail.status === 'cancelled' || detail.status === 'no_show') {
             drop.add(result.row.token);
+            if (detail.is_cancelled || detail.status === 'cancelled' || detail.status === 'no_show') {
+              cancelled.add(result.row.token);
+            }
             continue;
           }
           visible.push({
@@ -1374,6 +1413,8 @@ export class Booking {
         if (drop.size) {
           this.writeMine(this.readMine().filter((row) => !drop.has(row.token)));
         }
+        // Si la última cita se canceló, ya no se ofrece "Reservar lo mismo de la vez pasada".
+        this.forgetLastIfCancelled(cancelled);
         this.upcoming.set(visible.sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
       });
   }
@@ -1412,6 +1453,8 @@ export class Booking {
   protected forgetClient(): void {
     try {
       localStorage.removeItem(CLIENT_KEY);
+      localStorage.setItem(LAST_BOOKING_KEY, withoutLastBooking(localStorage.getItem(LAST_BOOKING_KEY), this.slug));
+      this.lastTick.update((n) => n + 1);
       localStorage.setItem(FAVORITES_KEY, clearFavorites(localStorage.getItem(FAVORITES_KEY), this.slug));
     } catch {
       // Nada que borrar.

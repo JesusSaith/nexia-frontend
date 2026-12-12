@@ -341,6 +341,11 @@ export class BookingService {
     return this.http.post<ManagedAppointment>(`${this.apiBaseUrl}/public/appointments/${token}/cancel`, {});
   }
 
+  /** Días del mes (YYYY-MM) a los que se puede mover una cita ya hecha: los que tienen horario libre (sin cierres ni días llenos). */
+  getRescheduleDays(token: string, month: string): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiBaseUrl}/public/appointments/${token}/days`, { params: new HttpParams().set('month', month) });
+  }
+
   /** Horarios a los que se puede mover una cita ya hecha: con su duración real y sin contar su propio horario. */
   getRescheduleSlots(token: string, date: string): Observable<AvailabilitySlot[]> {
     return this.http.get<AvailabilitySlot[]>(`${this.apiBaseUrl}/public/appointments/${token}/slots`, {
@@ -389,12 +394,16 @@ export class BookingService {
   /**
    * Enlace para compartir la página de reservas. Pasa por el backend para que WhatsApp e Instagram
    * muestren logo y nombre en la vista previa; luego redirige a /:slug/book.
+   * En producción sale con el dominio de la app (el Worker de `worker.js` reenvía /s/* al backend);
+   * en local la app no tiene ese Worker, así que va directo al backend y le dice a qué puerto regresar.
    */
   shareUrl(slug: string): string {
-    const url = `${this.apiBaseUrl.replace(/\/api\/?$/, '')}/s/${slug}`;
-    // En local la app puede correr en cualquier puerto: se lo decimos al backend para que regrese aquí.
     const local = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname);
-    return local ? `${url}?app=${encodeURIComponent(location.origin)}` : url;
+    if (!local && typeof location !== 'undefined') {
+      return `${location.origin}/s/${slug}`;
+    }
+    const url = `${this.apiBaseUrl.replace(/\/api\/?$/, '')}/s/${slug}`;
+    return typeof location !== 'undefined' ? `${url}?app=${encodeURIComponent(location.origin)}` : url;
   }
 
   getPrivacy(slug: string): Observable<PrivacyNotice> {
