@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormStatusComponent } from '@shared/components/form-status/form-status';
+import { timeAfterDateChange } from '@core/default-time';
 import { pesos } from '@core/money';
 import { canSplitPay, splitCardAmount, splitProblem, tipOnCard, toAmount } from '@core/split-pay';
 import { SplitPay } from '@shared/components/split-pay/split-pay';
@@ -281,6 +282,8 @@ export class AgendaPageComponent {
   protected readonly nextDay = signal<string | null>(null);
   /** Escribir una hora que no está en la lista (fuera del turno); se pregunta antes de guardar. */
   protected readonly customTime = signal(false);
+  /** La hora la llenó la app al abrir "Nueva cita" (no la eligió la dueña). */
+  private readonly timeFilledByApp = signal(false);
   protected readonly guests = signal<{ phone: string; visit_count: number; total_spent: number; cancel_count: number; full_name: string }[]>([]);
   protected readonly known = signal<{ visit_count: number; total_spent: number; cancel_count: number; full_name: string; last_service_id?: number | null; last_staff_id?: number | null } | null>(null);
   protected readonly freshPhone = signal(false);
@@ -354,6 +357,23 @@ export class AgendaPageComponent {
 
   /** La fecha y hora del formulario ya pasaron: se registra una cita que ocurrió, sin anticipo ni avisos. */
   protected readonly pastVisit = signal(false);
+  /** Aviso bajo la fecha: ese día está cerrado o la persona no trabaja (se puede agendar igual; la dueña manda). */
+  protected readonly dateWarning = computed(() => {
+    this.formTick();
+    const { date, staff_id } = this.form.getRawValue();
+    if (!date) {
+      return null;
+    }
+    const closure = closureOn(date, noteOf({ closures: this.closures() }));
+    if (closure) {
+      return `Marcaste ${closureSpan(closure)}${closure.label ? ` (${closure.label})` : ''} como día que no abres. Si sigues, te preguntamos antes de agendar.`;
+    }
+    const member = staff_id == null ? null : this.staff().find((row) => row.id === staff_id);
+    if (member && this.schedules().has(member.id) && this.workingWindow(member.id, new Date(`${date}T12:00:00`)) === null) {
+      return `${member.full_name.split(' ')[0]} no trabaja ese día según su horario. Puedes agendar igual si es un caso especial.`;
+    }
+    return null;
+  });
   protected readonly pastOutcome = signal<'done' | 'no_show'>('done');
   protected readonly pastMethod = signal('efectivo');
   protected readonly pastTip = signal('');
@@ -743,6 +763,15 @@ export class AgendaPageComponent {
       const today = toInputDate(this.clock.now());
       const now = this.clock.now();
       this.pastVisit.set(this.editingId() === null && !!date && (date < today || (date === today && !!time && time < clockFromMinutes(now.getHours() * 60 + now.getMinutes()))));
+    });
+    // Si cambia la fecha y la hora la había puesto la app, se borra: así nunca se guarda una hora que no se ve elegida.
+    this.form.controls.date.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const time = this.form.controls.time;
+      const next = timeAfterDateChange(time.value, this.timeFilledByApp(), time.dirty);
+      this.timeFilledByApp.set(false);
+      if (next !== time.value) {
+        time.setValue(next);
+      }
     });
     this.form.valueChanges
       .pipe(
@@ -2186,6 +2215,7 @@ export class AgendaPageComponent {
     this.editingId.set(editing?.id ?? null);
     this.editingAppointment.set(editing ?? null);
     this.customTime.set(false);
+    this.timeFilledByApp.set(false);
     this.freeCount.set(0);
     this.dayReason.set(null);
     this.dayNote.set(null);
@@ -2343,6 +2373,7 @@ export class AgendaPageComponent {
       }
     }
     this.openCreateAt(day, minutes, this.staffId() ?? undefined);
+    this.timeFilledByApp.set(true);
   }
 
   /** Desde Clientes ("repetir última cita"): ?tel=, ?servicio= y ?con= prellenan el formulario. */
@@ -3058,7 +3089,16 @@ export class AgendaPageComponent {
         next: (created) => {
           this.isSaving.set(false);
           this.closeEditor();
-          this.loadAppointments(this.range(), this.staffId(), this.serviceId());
+          // Si la cita quedó fuera de lo que se ve (otra semana u otro mes), llevamos la agenda a su día
+          // para que se vea que sí se guardó.
+          const savedDay = created.starts_at.slice(0, 10);
+          const visible = this.range();
+          if (savedDay < visible.start || savedDay > visible.end) {
+            this.cursor.set(startOfDay(new Date(`${savedDay}T12:00:00`)));
+            this.selected.set(null);
+          } else {
+            this.loadAppointments(visible, this.staffId(), this.serviceId());
+          }
           if (past) {
             this.toasts.show(`Se registró la ${this.copy.text().visit.toLowerCase()} que ya pasó.`);
           } else {
