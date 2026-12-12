@@ -11,7 +11,6 @@ import { BUSINESS_KINDS, clientsWordFor, examplesFor } from '@core/business-kind
 import { BetaService } from '@core/services/beta.service';
 import { LandingService, LandingStats } from '@core/services/landing.service';
 
-import { CountUpDirective } from './count-up.directive';
 import { RevealDirective } from './reveal.directive';
 import { TiltDirective } from './tilt.directive';
 
@@ -31,7 +30,7 @@ interface SavedQuiz { step: number; kind: string; people: number | null; how: st
  */
 @Component({
   selector: 'app-landing-page',
-  imports: [SegmentedDirective, CountUpDirective, MatIconModule, ReactiveFormsModule, RevealDirective, RouterLink, TiltDirective],
+  imports: [SegmentedDirective, MatIconModule, ReactiveFormsModule, RevealDirective, RouterLink, TiltDirective],
   templateUrl: './landing-page.html',
 })
 export class LandingPage implements AfterViewInit {
@@ -472,11 +471,8 @@ export class LandingPage implements AfterViewInit {
     return s.spots_left === 1 ? `Beta cerrada · queda 1 lugar de ${s.spots_total}` : `Beta cerrada · quedan ${s.spots_left} lugares de ${s.spots_total}`;
   });
 
-  /** Texto de la barra fija del celular: dice cuántos lugares quedan cuando ya se sabe. */
-  readonly barText = computed(() => {
-    const left = this.stats()?.spots_left ?? 0;
-    return left > 0 ? `Pedir acceso gratis · ${left === 1 ? 'queda 1 lugar' : `quedan ${left} lugares`}` : 'Pedir acceso a la beta';
-  });
+  /** Texto de la barra fija del celular: corto, para que quepa junto al botón de WhatsApp (los lugares que quedan se ven en la portada). */
+  readonly barText = computed(() => (this.stats()?.spots_left ?? 0) > 0 ? 'Pedir acceso gratis' : 'Pedir acceso a la beta');
 
   /** Lo que incluye la beta. */
   readonly offer = [
@@ -668,7 +664,7 @@ export class LandingPage implements AfterViewInit {
     const texts = {
       name: 'Escribe tu nombre.',
       kind: 'Elige el tipo de negocio.',
-      email: 'Revisa el correo; parece incompleto.',
+      email: control.value ? 'Revisa el correo; parece incompleto.' : 'Escribe tu correo.',
       phone: 'El WhatsApp debe tener 10 dígitos.',
     };
     return texts[name];

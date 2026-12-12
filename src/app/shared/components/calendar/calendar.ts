@@ -67,6 +67,7 @@ function toIso(day: Date): string {
                 [disabled]="cell.blocked"
                 [attr.aria-pressed]="cell.single || cell.edge !== null || cell.between"
                 [attr.aria-current]="cell.today ? 'date' : null"
+                [attr.aria-label]="dayLabel(cell)"
                 (click)="pick(cell.iso)"
                 (mouseenter)="hover.set(cell.iso)"
               >
@@ -78,6 +79,9 @@ function toIso(day: Date): string {
             }
           }
         </div>
+        @if (mode() === 'single' && allow()) {
+          <p class="mt-2 flex items-center gap-1.5 text-xs text-muted"><span class="h-1.5 w-1.5 rounded-full" style="background: var(--nx-ok-fg)" aria-hidden="true"></span>Con horarios libres</p>
+        }
         @if (mode() === 'range') {
           <p class="mt-2 min-h-5 text-xs text-muted" aria-live="polite">{{ hint() }}</p>
         }
@@ -86,6 +90,15 @@ function toIso(day: Date): string {
   `,
 })
 export class CalendarComponent implements OnInit, AfterViewInit {
+  /** Nombre del día para lectores de pantalla: "12 de diciembre, con horarios libres" / "sin horarios". */
+  protected dayLabel(cell: { iso: string; marked: boolean; blocked: boolean }): string {
+    const text = new Date(`${cell.iso}T12:00:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (!this.allow()) {
+      return text;
+    }
+    return `${text}, ${cell.marked ? 'con horarios libres' : 'sin horarios'}`;
+  }
+
   readonly mode = input<'single' | 'range'>('single');
   /** Día elegido (single) o inicio del rango (range), "YYYY-MM-DD". */
   readonly start = input<string | null>(null);

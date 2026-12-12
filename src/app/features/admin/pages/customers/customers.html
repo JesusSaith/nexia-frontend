@@ -111,12 +111,12 @@
         <label class="relative block min-w-0 flex-1 basis-56">
           <span class="sr-only">Buscar {{ copy.text().client.toLowerCase() }}</span>
           <mat-icon class="pointer-events-none absolute left-3 top-1/2 h-5! w-5! -translate-y-1/2 text-[20px]! text-muted">search</mat-icon>
-          <input class="input pl-10!" type="search" placeholder="Buscar por nombre o teléfono" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+          <input class="input pl-10!" type="search" placeholder="Nombre o teléfono" [ngModel]="query()" (ngModelChange)="query.set($event)" />
         </label>
         @if (filter() !== 'best' && !inviteMode()) {
           <select class="input w-auto! max-sm:min-w-0 max-sm:flex-1" aria-label="Ordenar la lista" name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
             @for (option of sorts; track option.key) {
-              <option [value]="option.key">Ordenar: {{ option.label }}</option>
+              <option [value]="option.key">{{ option.label }}</option>
             }
           </select>
         }
@@ -222,7 +222,7 @@
                   </span>
                   <!-- Línea 2: teléfono (desde pantalla chica-mediana) y cuándo vino o vendrá. Sin columnas vacías. -->
                   <span class="mt-0.5 block truncate text-sm text-muted">
-                    <span class="nums hidden sm:inline">{{ client.phone }} · </span>
+                    <span class="nums">{{ client.phone }} · </span>
                     @if (filter() === 'birthday') {
                       <span class="text-(--nx-info-fg)">{{ birthdayLabel(client) }}</span>
                     } @else if (client.next_visit) {

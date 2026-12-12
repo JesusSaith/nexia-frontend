@@ -1,6 +1,8 @@
 import { Loader } from '@shared/components/loader/loader';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -170,10 +172,39 @@ export class ManageAppointmentComponent {
     this.loadSlots();
   }
 
+  /** Días a los que sí se puede mover la cita (este mes y los dos siguientes); null mientras cargan. */
+  protected readonly openDays = signal<Set<string> | null>(null);
+  protected readonly lastDay = signal<string | null>(null);
+  /** Mismo calendario que al reservar: solo se pueden tocar los días con horario libre. */
+  protected readonly canMoveTo = (iso: string): boolean => {
+    const days = this.openDays();
+    return days === null || days.has(iso);
+  };
+
   protected startChange(): void {
     this.changing.set(true);
     this.notice.set(null);
     this.loadSlots();
+    this.loadOpenDays();
+  }
+
+  private loadOpenDays(): void {
+    const first = new Date();
+    const months = [0, 1, 2].map((offset) => {
+      const month = new Date(first.getFullYear(), first.getMonth() + offset, 1);
+      return `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+    });
+    const end = new Date(first.getFullYear(), first.getMonth() + 3, 0);
+    forkJoin(months.map((month) => this.bookingApi.getRescheduleDays(this.tokenValue, month).pipe(catchError(() => of(null as string[] | null)))))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((lists) => {
+        // Si algún mes falla no se bloquea nada: mejor dejar elegir que dejar el calendario vacío.
+        if (lists.some((list) => list === null)) {
+          return;
+        }
+        this.openDays.set(new Set(lists.flat() as string[]));
+        this.lastDay.set(`${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`);
+      });
   }
 
   protected onProof(event: Event): void {

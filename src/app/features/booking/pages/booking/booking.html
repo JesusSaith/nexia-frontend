@@ -5,12 +5,12 @@
   <header class="flex flex-col gap-3 overflow-hidden rounded-2xl border bg-surface" style="border-color: color-mix(in srgb, var(--booking-primary, var(--primary)) 28%, white)">
     <!-- Portada: la primera foto del trabajo, con un degradado del color de la marca para que el texto se lea. -->
     @if (!compact && headerStyle() === 'cover' && gallery()[0]; as cover) {
-      <div class="relative h-28 sm:h-36" aria-hidden="true">
+      <div class="relative h-20 sm:h-36" aria-hidden="true">
         <img [src]="cover" alt="" class="h-full w-full object-cover" />
         <span class="absolute inset-0" style="background: linear-gradient(to bottom, transparent 55%, color-mix(in srgb, var(--booking-primary, var(--primary)) 12%, white))"></span>
       </div>
     }
-    <div class="flex items-center gap-4 px-5" [class.py-5]="!compact" [class.py-3]="compact"
+    <div class="flex items-center gap-4 px-5" [class]="compact ? 'py-3' : 'py-3 sm:py-5'"
       [style.background]="headerStyle() === 'color' ? 'var(--booking-primary)' : headerStyle() === 'plain' ? 'white' : 'color-mix(in srgb, var(--booking-primary, var(--primary)) 12%, white)'"
       [style.color]="headerStyle() === 'color' ? 'var(--booking-on)' : null">
       @if (brand()?.logo_url && !logoFailed()) {
@@ -27,13 +27,13 @@
         }
         <h1 class="font-semibold" [class.text-2xl]="!compact" [class.text-xl]="compact">{{ brand()?.name || 'Reservar ' + copy().visit.toLowerCase() }}</h1>
         @if (!compact && brand()?.description) {
-          <p class="text-sm text-ink-soft">{{ brand()?.description }}</p>
+          <p class="line-clamp-2 text-sm text-ink-soft sm:line-clamp-none">{{ brand()?.description }}</p>
         }
         @if (!compact && brand()?.address) {
-          <p class="text-sm text-ink-soft">{{ brand()?.address }}</p>
+          <p class="truncate text-sm text-ink-soft sm:whitespace-normal">{{ brand()?.address }}</p>
         }
         @if (!compact && brand()?.hours?.length) {
-          <p class="text-sm text-ink-soft">Horario: {{ brand()?.hours?.join(' · ') }}</p>
+          <p class="line-clamp-2 text-sm text-ink-soft sm:line-clamp-none">Horario: {{ brand()?.hours?.join(' · ') }}</p>
         }
       </div>
     </div>
@@ -192,6 +192,7 @@
           <div class="min-w-0 flex-1 text-sm">
             <p class="font-medium text-ink">Reservar lo mismo de la vez pasada</p>
             <p class="truncate text-muted">{{ repeat.label }}</p>
+            <button type="button" class="mt-1 min-h-11 text-xs underline" (click)="forgetClient()">No soy yo</button>
           </div>
           <button type="button" class="btn btn-secondary shrink-0" (click)="repeatLast()">Elegir horario</button>
         </section>
@@ -250,13 +251,18 @@
           }
           <div class="grid gap-3 sm:grid-cols-2">
             @for (service of visibleServices(); track service.id) {
-              <article class="choice-card service-card flex flex-col overflow-hidden" [class.choice-selected]="selectedService()?.id === service.id">
-              <button type="button" class="flex flex-1 flex-col text-left" (click)="selectService(service)">
+              <article class="choice-card service-card relative flex flex-col overflow-hidden" [class.choice-selected]="selectedService()?.id === service.id">
+              <button type="button" class="flex flex-1 flex-col text-left" [attr.aria-pressed]="selectedService()?.id === service.id" (click)="selectService(service)">
                 @if (service.image_url) {
                   <img loading="lazy" decoding="async" class="aspect-video w-full object-cover" [src]="service.image_url" alt="" />
                 }
                 <span class="flex min-w-0 flex-1 flex-col p-4">
-                  <span class="block font-medium">{{ service.name }}</span>
+                  <span class="flex items-center gap-1 pr-10 font-medium">
+                    @if (selectedService()?.id === service.id) {
+                      <mat-icon class="h-5! w-5! shrink-0 text-[20px]!" style="color: var(--booking-ink, var(--booking-primary))" aria-hidden="true">check_circle</mat-icon>
+                    }
+                    {{ service.name }}
+                  </span>
                   @if (service.featured) {
                     <span class="mt-1 self-start rounded-full px-2 py-0.5 text-xs font-medium text-white" style="background: var(--booking-primary, var(--primary))">El más pedido</span>
                   }
@@ -272,19 +278,9 @@
                   }
                 </span>
               </button>
-              <div class="flex divide-x divide-line border-t border-line text-sm">
-                <button type="button" class="flex min-h-11 flex-1 items-center justify-center gap-1.5 px-2 text-ink-soft" [style.color]="isFavorite('services', service.id) ? 'var(--booking-ink, var(--booking-primary))' : null" [attr.aria-pressed]="isFavorite('services', service.id)" [attr.aria-label]="(isFavorite('services', service.id) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + service.name" (click)="toggleFavorite('services', service.id)">
-                  <mat-icon [style.font-variation-settings]="isFavorite('services', service.id) ? '\'FILL\' 1' : null" aria-hidden="true">favorite</mat-icon>
-                  {{ isFavorite('services', service.id) ? 'En favoritos' : 'Favorito' }}
-                </button>
-                <button type="button" class="flex min-h-11 flex-1 items-center justify-center px-2 font-medium" style="color: var(--booking-ink, var(--booking-primary))" [attr.aria-label]="(selectedService()?.id === service.id ? 'Elegido: ' : 'Elegir ') + service.name" (click)="selectService(service)">
-                  @if (selectedService()?.id === service.id) {
-                    <mat-icon class="mr-1 h-5! w-5! text-[20px]!" aria-hidden="true">check</mat-icon>Elegido
-                  } @else {
-                    Elegir
-                  }
-                </button>
-              </div>
+              <button type="button" class="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink-soft shadow-sm" [style.color]="isFavorite('services', service.id) ? 'var(--booking-ink, var(--booking-primary))' : null" [attr.aria-pressed]="isFavorite('services', service.id)" [attr.aria-label]="(isFavorite('services', service.id) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + service.name" (click)="toggleFavorite('services', service.id)">
+                <mat-icon [style.font-variation-settings]="isFavorite('services', service.id) ? '\'FILL\' 1' : null" aria-hidden="true">favorite</mat-icon>
+              </button>
               </article>
             }
           </div>
@@ -529,12 +525,18 @@
       }
       @if (slotsError(); as message) {
         <p role="alert" class="text-sm text-[var(--nx-bad-fg)]">{{ message }}</p>
+        @if (nextOpenDay()) {
+          <button type="button" class="btn btn-secondary mt-2 self-start" (click)="goToNextOpenDay()">Ver el siguiente día disponible ({{ nextOpenLabel() }})</button>
+        }
       } @else if (slotsLoading()) {
         <div class="grid grid-cols-3 gap-2 py-2" role="status" aria-label="Buscando horarios">
           @for (n of [1, 2, 3, 4, 5, 6]; track n) { <span class="skeleton h-11"></span> }
         </div>
       } @else if (slots().length === 0) {
         <p class="text-sm text-ink-soft">Ese día no tiene horarios libres. Prueba otro día o déjanos tus datos y te avisamos si se libera uno.</p>
+        @if (nextOpenDay()) {
+          <button type="button" class="btn btn-secondary self-start" (click)="goToNextOpenDay()">Ver el siguiente día disponible ({{ nextOpenLabel() }})</button>
+        }
         @if (waitSent()) {
           <p class="flex items-center gap-2 text-sm text-[var(--nx-ok-fg)]" role="status"><mat-icon class="h-5! w-5! text-[20px]!" aria-hidden="true">check_circle</mat-icon>Listo. Te avisamos por WhatsApp si se libera un horario.</p>
         } @else {
@@ -841,7 +843,7 @@
     </form>
   } @else if (confirmation(); as appointment) {
     <section class="nx-success mx-auto flex w-full max-w-md flex-col items-center card px-6 py-10 text-center shadow-sm">
-      <span class="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+      <span class="flex h-16 w-16 items-center justify-center rounded-full" style="background: color-mix(in srgb, var(--booking-primary, var(--primary)) 14%, transparent); color: var(--booking-ink, var(--booking-primary, var(--primary)))">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 12.5l5 5L20 7"/></svg>
       </span>
       @if (appointment.needs_approval) {
@@ -853,7 +855,11 @@
       } @else {
         <h2 class="mt-5 text-2xl font-semibold text-ink">{{ appointment.status === 'awaiting_deposit' ? 'Tu horario está apartado' : '¡Tu ' + copy().visit.toLowerCase() + ' está reservada!' }}</h2>
         <p class="mt-2 text-sm text-muted">
-          {{ appointment.status === 'awaiting_deposit' ? 'Transfiere el anticipo. La cita se confirma cuando llegue el depósito.' : 'Tu lugar está asegurado en nuestro sistema.' }}
+          @if (appointment.status === 'awaiting_deposit') {
+            Transfiere el anticipo. La cita se confirma cuando llegue el depósito.
+          } @else {
+            Te esperamos el {{ formatDate(appointment.starts_at) }} a las <span class="whitespace-nowrap">{{ formatTime(appointment.starts_at) }}</span>.
+          }
         </p>
         @if (selectedService()?.price_at_visit) {
           <p class="mt-2 text-sm text-muted">El diseño y el precio los acuerdas con {{ brand()?.name || 'el negocio' }} en tu {{ copy().visit.toLowerCase() }}.</p>
@@ -1089,19 +1095,18 @@
     <div class="booking-bar" [class.booking-bar-hide]="step() === 3" role="region" aria-label="Resumen de tu reserva">
       <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
         <div class="min-w-0 flex-1 text-sm">
-          <p class="truncate font-medium">{{ info.title }}</p>
-          <p class="truncate text-muted">
-            {{ info.detail }}@if (info.who) { · con {{ info.who }}}
-          </p>
+          <p class="flex min-w-0 gap-1 font-medium"><span class="truncate">{{ info.title }}</span><span class="shrink-0 text-muted">· {{ info.detail }}</span></p>
           @if (info.when && step() !== 3) {
-            <p class="truncate font-medium first-letter:uppercase" style="color: var(--booking-ink, var(--booking-primary))">{{ info.when }}</p>
+            <p class="truncate font-medium" style="color: var(--booking-ink, var(--booking-primary))"><span class="first-letter:uppercase">{{ info.whenShort }}</span>@if (info.who) { <span class="text-muted font-normal">· {{ info.who }}</span> }</p>
+          } @else if (info.who) {
+            <p class="truncate text-muted">con {{ info.who }}</p>
           }
         </div>
         @if (step() > 1) {
           <button type="button" class="h-11 shrink-0 px-2 text-sm text-ink-soft" [disabled]="isSaving()" (click)="back()">Atrás</button>
         }
         @if (step() === 1) {
-          <button type="button" class="brand-fill h-11 shrink-0 rounded-full px-5 text-sm font-medium disabled:opacity-50" [disabled]="!canChooseSchedule()" (click)="goToSchedule()">
+          <button type="button" class="brand-fill h-11 shrink-0 rounded-full px-5 text-sm font-medium" [class.opacity-60]="!canChooseSchedule()" [attr.aria-disabled]="!canChooseSchedule()" (click)="goToSchedule()">
             {{ canChooseSchedule() ? 'Elegir horario' : 'Elige quién te atiende' }}
           </button>
         } @else if (step() === 2) {

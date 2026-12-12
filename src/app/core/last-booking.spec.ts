@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { lastBookingFor, repeatable, withLastBooking } from './last-booking';
+import { lastBookingFor, repeatable, withLastBooking, withoutLastBooking } from './last-booking';
 
 const last = { service_id: 2, staff_id: 7, service_name: 'Corte', staff_name: 'Ana' };
 
@@ -23,5 +23,20 @@ describe('lastBooking', () => {
     expect(repeatable(last, [{ id: 3 }])).toBeNull();
     expect(repeatable(last, [{ id: 2, variants: [{}] }])).toBeNull();
     expect(repeatable(null, [{ id: 2 }])).toBeNull();
+  });
+});
+
+describe('withoutLastBooking', () => {
+  const last = { service_id: 1, staff_id: null, service_name: 'Corte', staff_name: null };
+
+  it('quita solo el negocio indicado', () => {
+    const raw = withLastBooking(withLastBooking(null, 'salon-a', last), 'barberia-b', last);
+    const next = withoutLastBooking(raw, 'salon-a');
+    expect(lastBookingFor(next, 'salon-a')).toBeNull();
+    expect(lastBookingFor(next, 'barberia-b')).not.toBeNull();
+  });
+
+  it('no truena con lo que no existe', () => {
+    expect(withoutLastBooking(null, 'salon-a')).toBe('{}');
   });
 });

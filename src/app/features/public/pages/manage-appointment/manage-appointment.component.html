@@ -197,7 +197,7 @@
             <p class="text-sm text-ink-soft">{{ policy }}</p>
           }
           @if (item.status === 'scheduled') {
-            <button type="button" class="btn btn-primary" (click)="startChange()">
+            <button type="button" class="btn btn-secondary" (click)="startChange()">
               Cambiar fecha u hora
             </button>
           }
@@ -211,7 +211,7 @@
         <div class="mt-5 border-t border-line pt-4 text-left">
           <label class="block text-sm">
             Nueva fecha
-            <app-date-field class="mt-1 block" [valueIn]="date()" [fromToday]="true" (picked)="onDate($event)" />
+            <app-date-field class="mt-1 block" [valueIn]="date()" [fromToday]="true" [allow]="canMoveTo" [max]="lastDay()" (picked)="onDate($event)" />
           </label>
           <div class="mt-3 flex flex-wrap gap-2">
             @for (slot of slots(); track slot.starts_at) {
