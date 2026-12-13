@@ -57,11 +57,11 @@
         <div class="flex items-center justify-between gap-3">
           <h2 id="news-title" class="card-title mb-0! flex min-w-0 items-center gap-2"><mat-icon class="text-accent">campaign</mat-icon><span class="truncate">Novedades en Nexia</span><span class="badge badge-info shrink-0">{{ news().length }}</span></h2>
           <span class="flex shrink-0 items-center">
-            <button type="button" class="btn btn-ghost sm:hidden" [attr.aria-expanded]="newsOpen()" (click)="newsOpen.set(!newsOpen())">{{ newsOpen() ? 'Ocultar' : 'Ver' }}</button>
+            <button type="button" class="btn btn-ghost" [attr.aria-expanded]="newsOpen()" (click)="newsOpen.set(!newsOpen())">{{ newsOpen() ? 'Ocultar' : 'Ver' }}</button>
             <button type="button" class="btn btn-ghost w-11! px-0!" aria-label="Cerrar novedades" (click)="dismissNews()"><mat-icon>close</mat-icon></button>
           </span>
         </div>
-        <div [class.hidden]="!newsOpen()" class="sm:block">
+        <div [class.hidden]="!newsOpen()">
         <ul class="mt-2 divide-y divide-line">
           @for (item of news(); track item.id) {
             <li class="flex gap-3 py-3">
@@ -148,8 +148,8 @@
           @for (todo of todos().slice(0, todosShown()); track todo.id) {
             <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
               <span class="badge {{ todo.tone }} shrink-0">{{ todo.title }}</span>
-              <span class="min-w-0 flex-1 truncate text-sm text-ink-soft">{{ todo.detail }}</span>
-              <a class="btn btn-secondary" routerLink="/admin/agenda" [queryParams]="{ cita: todo.id, dia: todo.day }">{{ todo.action }}</a>
+              <span class="min-w-0 flex-1 text-sm text-ink-soft max-sm:order-last max-sm:basis-full sm:truncate">{{ todo.detail }}</span>
+              <a class="btn btn-secondary max-sm:ml-auto" routerLink="/admin/agenda" [queryParams]="{ cita: todo.id, dia: todo.day }">{{ todo.action }}</a>
             </li>
           }
         </ul>
@@ -264,7 +264,7 @@
           }
           @if (today().length === 0) {
             <div class="mt-2 flex flex-wrap items-center justify-between gap-2 pb-1">
-              <p class="text-sm text-muted">No hay citas hoy.</p>
+              <p class="text-sm text-muted">{{ tomorrow().length === 0 && shows('manana') ? 'No hay citas hoy ni mañana.' : 'No hay citas hoy.' }}</p>
               <a routerLink="/admin/negocio" class="btn btn-secondary">Compartir mi enlace</a>
             </div>
           } @else {
@@ -337,7 +337,7 @@
               </div>
             </div>
             @if (unseenCount() > 0) {
-              <button type="button" class="btn btn-ghost" (click)="markNoticesSeen()">Marcar como vistos</button>
+              <button type="button" class="btn btn-secondary" (click)="markNoticesSeen()"><mat-icon aria-hidden="true">done_all</mat-icon>Marcar como vistos</button>
             }
           </div>
           @if (groupedNotices().length === 0) {
@@ -383,7 +383,7 @@
               <button type="button" class="btn btn-ghost mt-1 w-full" (click)="showOld.set(true)">Ver también los anteriores ({{ groupedNotices().length - unseenCount() }})</button>
             }
             @if (filteredNotices().length > shownNotices().length) {
-              <button type="button" class="btn btn-ghost mt-1 w-full" (click)="allNotices.set(true)">Ver todos ({{ filteredNotices().length }})</button>
+              <button type="button" class="btn btn-secondary mt-1 w-full" (click)="allNotices.set(true)">Ver todos ({{ filteredNotices().length }})</button>
             } @else if (allNotices() && filteredNotices().length > NOTICES_SHORT) {
               <button type="button" class="btn btn-ghost mt-1 w-full" (click)="allNotices.set(false)">Ver menos</button>
             }
@@ -393,7 +393,7 @@
       </div>
 
       <div class="flex min-w-0 flex-col gap-6">
-        @if (shows('manana')) {
+        @if (shows('manana') && (tomorrow().length > 0 || today().length > 0)) {
         <section class="card pb-3!">
           <div class="card-head">
             <span class="sec-icon"><mat-icon>event_upcoming</mat-icon></span>
@@ -526,7 +526,9 @@
             <p class="nums mt-1 text-sm text-muted">
               {{ week.count }} {{ week.count === 1 ? 'cita cobrada' : 'citas cobradas' }}@if (week.change !== null) { · frente a los mismos días de la semana pasada }
             </p>
-            @if (weekBars().length > 1) {
+            @if (week.total === 0 && week.count === 0) {
+              <p class="mt-3 text-sm text-muted">Aún no hay cobros esta semana. Aquí verás lo que cobres día por día.</p>
+            } @else if (weekBars().length > 1) {
               <div class="mt-3 flex h-16 items-end gap-1.5" role="img" [attr.aria-label]="'Cobrado por día de lunes a hoy'">
                 @for (bar of weekBars(); track bar.label) {
                   <div class="flex min-w-0 flex-1 flex-col items-center gap-1">
@@ -556,7 +558,7 @@
                 <p class="text-sm text-muted">Compártelo para que reserven solos</p>
               </div>
             </div>
-            <p class="mt-3 truncate rounded-lg bg-canvas px-3 py-2.5 text-sm text-ink-soft select-all" [attr.title]="bookingLink()">{{ shortLink() }}</p>
+            <p class="mt-3 break-all rounded-lg bg-canvas px-3 py-2.5 text-sm text-ink-soft select-all" [attr.title]="bookingLink()">{{ shortLink() }}</p>
             <button type="button" class="btn btn-secondary mt-3 w-full" (click)="copyLink()">
               <mat-icon>{{ linkCopied() ? 'check' : 'content_copy' }}</mat-icon>{{ linkCopied() ? 'Enlace copiado' : 'Copiar enlace' }}
             </button>

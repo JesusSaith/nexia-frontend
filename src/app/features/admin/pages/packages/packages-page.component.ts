@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Loader } from '@shared/components/loader/loader';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -19,7 +20,7 @@ import { FormStatusComponent } from '@shared/components/form-status/form-status'
 
 @Component({
   selector: 'app-packages-page',
-  imports: [Loader, FormsModule, MatIconModule, FormStatusComponent],
+  imports: [Loader, FormsModule, MatIconModule, FormStatusComponent, RouterLink],
   templateUrl: './packages-page.component.html',
 })
 export class PackagesPageComponent {

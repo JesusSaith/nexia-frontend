@@ -17,9 +17,10 @@
   @if (!hasAccount()) {
     <p class="card card-tint mb-4 flex items-start gap-3 text-sm" role="status">
       <mat-icon class="h-5! w-5! shrink-0 text-[20px]! text-accent" aria-hidden="true">info</mat-icon>
-      <span>
-        Tus paquetes no salen en tu página porque falta tu cuenta para recibir transferencias. Agrégala en Configuración, en "Anticipo y pagos".
+      <span class="min-w-0 flex-1">
+        Tus paquetes no salen en tu página porque falta tu cuenta para recibir transferencias.
       </span>
+      <a routerLink="/admin/settings" [queryParams]="{ sec: 'anticipo' }" class="btn btn-secondary shrink-0">Agregar cuenta</a>
     </p>
   }
 
@@ -119,7 +120,7 @@
       <div class="empty mt-2">
         <mat-icon>sell</mat-icon>
         <p class="font-medium text-ink">Aún no vendes paquetes</p>
-        <p>Un paquete junta varias visitas de un servicio, como "5 sesiones". Tu {{ copy.text().client }} paga por adelantado y regresa.</p>
+        <p>Un paquete junta varias visitas de un servicio, como "5 sesiones". Tu {{ copy.text().client.toLowerCase() }} paga por adelantado y regresa.</p>
         <button type="button" class="btn btn-primary" (click)="openForm()">Crear mi primer paquete</button>
       </div>
     } @else {

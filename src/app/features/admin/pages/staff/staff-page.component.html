@@ -27,40 +27,42 @@
     <div class="empty">
       <mat-icon>groups</mat-icon>
       <p class="font-medium text-ink">Empieza por quien atiende</p>
-      <p>Tu {{ copy.text().client }} reserva con alguien de tu equipo. Si trabajas solo, agrégate tú: sin esto no se pueden recibir citas.</p>
+      <p>Tu {{ copy.text().client.toLowerCase() }} reserva con alguien de tu equipo. Si trabajas solo, agrégate tú: sin esto no se pueden recibir citas.</p>
       <button type="button" class="btn btn-primary" (click)="openCreate()">Agregar {{ copy.text().person.toLowerCase() }}</button>
     </div>
   } @else {
     <!-- Lo que impide recibir citas va arriba, con su enlace para arreglarlo. -->
-    <div class="mb-4 grid grid-cols-3 gap-3">
-      <div class="stat">
-        <span class="stat-icon stat-accent hidden sm:grid"><mat-icon>groups</mat-icon></span>
-        <span class="min-w-0"><span class="stat-value block">{{ activeCount() }}</span><span class="stat-label block">Activos de {{ staff().length }}</span></span>
-      </div>
+    @if (problems().noSchedule || problems().noServices) {
+    <div class="mb-4 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+      @if (problems().noSchedule) {
       <a class="stat" routerLink="/admin/schedules">
         <span class="stat-icon hidden sm:grid" [class.stat-warn]="problems().noSchedule" [class.stat-ok]="!problems().noSchedule"><mat-icon>schedule</mat-icon></span>
         <span class="min-w-0"><span class="stat-value block">{{ problems().noSchedule }}</span><span class="stat-label block">Sin horario</span></span>
       </a>
+      }
+      @if (problems().noServices) {
       <div class="stat">
         <span class="stat-icon hidden sm:grid" [class.stat-warn]="problems().noServices" [class.stat-ok]="!problems().noServices"><mat-icon>category</mat-icon></span>
         <span class="min-w-0"><span class="stat-value block">{{ problems().noServices }}</span><span class="stat-label block">Sin servicios</span></span>
       </div>
+      }
     </div>
+    }
 
     <section class="card">
       <div class="card-head">
         <span class="sec-icon"><mat-icon>badge</mat-icon></span>
         <div>
           <h2 class="card-title">Integrantes</h2>
-          <p class="text-sm text-muted">Toca a alguien para editar su perfil, servicios y pago.</p>
+          <p class="text-sm text-muted">{{ activeCount() === 1 ? '1 activo' : activeCount() + ' activos' }} de {{ staff().length }}. Elige a alguien para editar su perfil, servicios y pago.</p>
         </div>
       </div>
       <div class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        @for (member of staff(); track member.id) {
+        @for (member of orderedStaff(); track member.id) {
           @let stats = month().get(member.id);
           @let services = (member.service_ids ?? []).length;
           @let scheduled = hasSchedule(member.id);
-          <article class="flex flex-col rounded-2xl border border-line bg-canvas" [class.opacity-60]="!member.is_active">
+          <article class="flex flex-col rounded-2xl border border-line bg-canvas">
             <button type="button" class="row-hover flex min-w-0 flex-1 items-start gap-3 rounded-t-2xl p-4 text-left" (click)="openEdit(member)">
               <span class="relative shrink-0">
                 @if (member.avatar_url) {
@@ -85,8 +87,8 @@
                   <span class="nums" [class]="scheduled ? 'text-ink-soft' : 'text-(--nx-warn-fg)'">{{ scheduleLabel(member.id) }}</span>
                   <span [class]="services ? 'text-ink-soft' : 'text-(--nx-warn-fg)'">{{ services ? services + (services === 1 ? ' servicio' : ' servicios') : 'Sin servicios' }}</span>
                 </span>
-                @if (member.is_active && (!scheduled || !services)) {
-                  <span class="mt-1 flex items-center gap-1 text-sm font-medium text-(--nx-warn-fg)"><mat-icon class="h-4! w-4! text-[16px]!">warning</mat-icon>{{ !scheduled ? 'Sin horario propio: recibe citas todos los días de 9:00 a 18:00' : 'No recibe citas: falta asignarle servicios' }}</span>
+                @if (member.is_active && scheduled && !services) {
+                  <span class="mt-1 flex items-center gap-1 text-sm font-medium text-(--nx-warn-fg)"><mat-icon class="h-4! w-4! text-[16px]!">warning</mat-icon>No recibe citas: falta asignarle servicios</span>
                 }
                 @if (stats && stats.visits) {
                   <span class="nums mt-1 block text-sm text-muted">Este mes: {{ stats.visits }} {{ stats.visits === 1 ? 'cita' : 'citas' }} · {{ money(stats.income) }}@if (stats.goal) { · {{ ((stats.income / stats.goal) * 100).toFixed(0) }}% de su meta }</span>
@@ -200,7 +202,7 @@
         {{ photoPending() ? 'Preparando foto…' : isSaving() ? 'Guardando…' : 'Guardar' }}
       </button>
     </header>
-    <div class="grid gap-4 overflow-y-auto bg-canvas p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto overflow-x-hidden bg-canvas p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div class="flex flex-col gap-4">
         <app-form-status [missing]="missing()" />
         <section class="card flex flex-col gap-3">

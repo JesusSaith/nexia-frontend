@@ -31,7 +31,7 @@
     @if (notSaved()) {
       <p class="card card-tint mb-4 flex items-start gap-2 py-3! text-sm text-ink" role="status">
         <mat-icon class="h-5! w-5! shrink-0 text-[20px]! text-(--nx-warn-fg)">warning</mat-icon>
-        <span>Aún no tiene horario propio: por ahora <strong>recibe citas todos los días de 9:00 a 18:00</strong>, fines de semana incluidos. Abajo hay una sugerencia: ajústala y toca "Guardar horario".</span>
+        <span>Aún no tiene horario: <strong>no recibe citas hasta que lo guardes</strong>. Abajo hay una sugerencia: ajústala y toca "Guardar horario".</span>
       </p>
     }
 
@@ -42,98 +42,7 @@
       </p>
     }
 
-    <!-- Semana de un vistazo: una barra por día con las horas de trabajo (el descanso se ve como hueco). Tocar una barra abre ese día. -->
-    <section class="card mb-4">
-      <div class="card-head">
-        <span class="sec-icon"><mat-icon>{{ staff().length > 1 ? 'groups' : 'view_timeline' }}</mat-icon></span>
-        <div>
-          <h2 class="card-title">{{ staff().length > 1 ? 'La semana de tu equipo' : 'Tu semana' }}</h2>
-          <p class="text-sm text-muted">Se actualiza mientras cambias los turnos. Toca una barra para editar ese día.</p>
-        </div>
-      </div>
-      @if (staff().length > 1) {
-        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft" aria-label="Quién es quién">
-          @for (member of staff(); track member.id) {
-            @if (member.is_active) {
-              <li class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full" [style.background]="colorOf(member.id)"></span>{{ member.full_name.split(' ')[0] }}</li>
-            }
-          }
-        </ul>
-      }
-      @let axis = weekAxis();
-      <div class="mt-3">
-        <div class="relative ml-[5.75rem] h-5 text-xs text-muted" aria-hidden="true">
-          @for (tick of axis.ticks; track tick.left) {
-            <span class="absolute -translate-x-1/2 whitespace-nowrap" [style.left.%]="tick.left">{{ tick.label }}</span>
-          }
-        </div>
-        <ul>
-          @for (row of weekBars(); track row.label; let dayIndex = $index) {
-            <li class="flex items-start gap-3 border-t border-line py-1.5">
-              <span class="w-20 shrink-0 pt-2 text-sm font-medium text-ink">{{ row.label }}</span>
-              <div class="flex min-w-0 flex-1 flex-col gap-1">
-                @for (bar of row.bars; track bar.id) {
-                  <button
-                    type="button"
-                    class="relative block w-full overflow-hidden rounded-md bg-canvas"
-                    [class.h-11]="staff().length < 2"
-                    [class.h-8]="staff().length > 1"
-                    [style.background-image]="'repeating-linear-gradient(to right, var(--color-line) 0 1px, transparent 1px calc(100% / ' + axis.hours + '))'"
-                    [attr.aria-label]="bar.name + ', ' + row.label + ', ' + bar.hours + '. Editar este día'"
-                    (click)="editFromTeam(bar.id, dayIndex)"
-                  >
-                    <span class="absolute inset-y-1 flex items-center overflow-hidden whitespace-nowrap rounded px-2 text-xs font-medium text-ink" [style.left.%]="bar.left" [style.width.%]="bar.width" [style.background]="'color-mix(in srgb, ' + colorOf(bar.id) + ' 30%, var(--color-surface))'" [style.box-shadow]="'inset 3px 0 0 ' + colorOf(bar.id)">
-                      <span class="nums max-sm:hidden">{{ bar.hours }}</span>
-                    </span>
-                    @if (bar.breakWidth) {
-                      <span class="absolute inset-y-1 bg-canvas" [style.left.%]="bar.breakLeft" [style.width.%]="bar.breakWidth" aria-hidden="true"></span>
-                    }
-                  </button>
-                } @empty {
-                  <span class="block pt-2 text-sm text-muted" [style.color]="staff().length > 1 ? 'var(--nx-warn-fg)' : null">{{ staff().length > 1 ? 'Nadie trabaja' : 'Cerrado' }}</span>
-                }
-              </div>
-            </li>
-          }
-        </ul>
-      </div>
-      <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-sm text-muted">
-        <span>Horas a la semana:</span>
-        @for (row of teamHours(); track row.id) {
-          <span class="nums">{{ row.name }} <span class="font-medium text-ink">{{ row.own ? row.hours + ' h' : 'sin horario' }}</span></span>
-        }
-        @if (staff().length > 1) {
-          <span class="nums">Total <span class="font-medium text-ink">{{ teamHoursTotal() }} h</span></span>
-        }
-      </div>
-        @if (coverage().length) {
-          <ul class="mt-3 flex flex-col gap-2">
-            @for (tip of coverage(); track tip.text) {
-              <li class="flex items-start gap-2 rounded-xl px-3 py-2 text-sm" [class]="tip.tone === 'warn' ? 'badge-warn' : 'badge-info'">
-                <mat-icon class="h-5! w-5! shrink-0 text-[20px]!">{{ tip.tone === 'warn' ? 'groups' : 'lightbulb' }}</mat-icon>{{ tip.text }}
-              </li>
-            }
-          </ul>
-        }
-    </section>
 
-    <!-- Atajos: plantillas, copiar de otra persona o aplicar a todos. -->
-    <section class="card mb-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-sm text-muted">Empezar con:</span>
-        @for (preset of presets; track preset.label) {
-          <button type="button" class="chip h-11!" (click)="applyPreset(preset)">{{ preset.label }}</button>
-        }
-      </div>
-      <div class="mt-3 flex flex-wrap items-center gap-2">
-        @if (copyPicks().length) {
-          <app-pick-field class="block w-full sm:w-64" [options]="copyPicks()" placeholder="Copiar el horario de…" (picked)="copyFrom($event)" />
-        }
-        @if (staff().length > 1) {
-          <button type="button" class="btn btn-ghost" [disabled]="isLoading()" (click)="applyToAll()"><mat-icon>group</mat-icon>Usar este horario para todo el equipo</button>
-        }
-      </div>
-    </section>
 
     <section class="card mb-4">
       <div class="card-head">
@@ -158,6 +67,24 @@
       }
     </section>
 
+    <!-- Atajos: plantillas, copiar de otra persona o aplicar a todos. -->
+    <section class="card mb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm text-muted">Empezar con:</span>
+        @for (preset of presets; track preset.label) {
+          <button type="button" class="chip h-11!" (click)="applyPreset(preset)">{{ preset.label }}</button>
+        }
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        @if (copyPicks().length) {
+          <app-pick-field class="block w-full sm:w-64" [options]="copyPicks()" placeholder="Copiar el horario de…" (picked)="copyFrom($event)" />
+        }
+        @if (staff().length > 1) {
+          <button type="button" class="btn btn-ghost" [disabled]="isLoading()" (click)="applyToAll()"><mat-icon>group</mat-icon>Usar este horario para todo el equipo</button>
+        }
+      </div>
+    </section>
+
     <section class="card mb-4 px-0! py-0!">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
         <div class="card-head">
@@ -180,7 +107,7 @@
             <!-- Una línea por día: nombre, resumen del turno y el interruptor. El detalle se abre al tocar. -->
             <div class="flex items-center gap-3">
               <button type="button" class="row-hover -mx-2 flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-left" [disabled]="!day.is_active" [attr.aria-expanded]="isOpen" [attr.aria-controls]="'day-body-' + dow" (click)="toggleDay(dow)">
-                <span class="w-24 shrink-0 text-base font-semibold" [class.text-ink]="day.is_active" [class.text-muted]="!day.is_active">{{ dayLabels[dow] }}</span>
+                <span class="w-[5.5rem] shrink-0 text-base font-semibold sm:w-24" [class.text-ink]="day.is_active" [class.text-muted]="!day.is_active">{{ dayLabels[dow] }}</span>
                 <span class="min-w-0 flex-1 text-sm text-muted">
                   @if (!day.is_active) {
                     Cerrado
@@ -190,7 +117,7 @@
                       <span class="nums"> · descanso {{ day.break_start | hora }}–{{ day.break_end | hora }}</span>
                     }
                     @if (dayClocks(day).length) {
-                      <span> · horas fijas</span>
+                      <span class="max-sm:hidden"> · horas fijas</span>
                     }
                     @if (sameAsBefore(day)) {
                       <span class="badge badge-neutral ml-1 max-sm:hidden">Igual que el {{ dayLabels[dow - 1].toLowerCase() }}</span>
@@ -378,6 +305,81 @@
       </form>
       }
     </details>
+
+    <!-- Semana de un vistazo: una barra por día con las horas de trabajo (el descanso se ve como hueco). Tocar una barra abre ese día. -->
+    <section class="card mb-4">
+      <div class="card-head">
+        <span class="sec-icon"><mat-icon>{{ staff().length > 1 ? 'groups' : 'view_timeline' }}</mat-icon></span>
+        <div>
+          <h2 class="card-title">{{ staff().length > 1 ? 'La semana de tu equipo' : 'Tu semana' }}</h2>
+          <p class="text-sm text-muted">Se actualiza mientras cambias los turnos. Toca una barra para editar ese día.</p>
+        </div>
+      </div>
+      @if (staff().length > 1) {
+        <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft" aria-label="Quién es quién">
+          @for (member of staff(); track member.id) {
+            @if (member.is_active) {
+              <li class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full" [style.background]="colorOf(member.id)"></span>{{ member.full_name.split(' ')[0] }}</li>
+            }
+          }
+        </ul>
+      }
+      @let axis = weekAxis();
+      <div class="mt-3">
+        <div class="relative ml-[5.75rem] h-5 text-xs text-muted" aria-hidden="true">
+          @for (tick of axis.ticks; track tick.left) {
+            <span class="absolute -translate-x-1/2 whitespace-nowrap" [style.left.%]="tick.left">{{ tick.label }}</span>
+          }
+        </div>
+        <ul>
+          @for (row of weekBars(); track row.label; let dayIndex = $index) {
+            <li class="flex items-start gap-3 border-t border-line py-1.5">
+              <span class="w-20 shrink-0 pt-2 text-sm font-medium text-ink">{{ row.label }}</span>
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                @for (bar of row.bars; track bar.id) {
+                  <button
+                    type="button"
+                    class="relative block w-full overflow-hidden rounded-md bg-canvas"
+                    [class.h-11]="staff().length < 2"
+                    [class.h-8]="staff().length > 1"
+                    [style.background-image]="'repeating-linear-gradient(to right, var(--color-line) 0 1px, transparent 1px calc(100% / ' + axis.hours + '))'"
+                    [attr.aria-label]="bar.name + ', ' + row.label + ', ' + bar.hours + '. Editar este día'"
+                    (click)="editFromTeam(bar.id, dayIndex)"
+                  >
+                    <span class="absolute inset-y-1 flex items-center overflow-hidden whitespace-nowrap rounded px-2 text-xs font-medium text-ink" [style.left.%]="bar.left" [style.width.%]="bar.width" [style.background]="'color-mix(in srgb, ' + colorOf(bar.id) + ' 30%, var(--color-surface))'" [style.box-shadow]="'inset 3px 0 0 ' + colorOf(bar.id)">
+                      <span class="nums max-sm:hidden">{{ bar.hours }}</span>
+                    </span>
+                    @if (bar.breakWidth) {
+                      <span class="absolute inset-y-1 bg-canvas" [style.left.%]="bar.breakLeft" [style.width.%]="bar.breakWidth" aria-hidden="true"></span>
+                    }
+                  </button>
+                } @empty {
+                  <span class="block pt-2 text-sm text-muted" [style.color]="staff().length > 1 ? 'var(--nx-warn-fg)' : null">{{ staff().length > 1 ? 'Nadie trabaja' : 'Cerrado' }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-sm text-muted">
+        <span>Horas a la semana:</span>
+        @for (row of teamHours(); track row.id) {
+          <span class="nums">{{ row.name }} <span class="font-medium text-ink">{{ row.own ? row.hours + ' h' : 'sin horario' }}</span></span>
+        }
+        @if (staff().length > 1) {
+          <span class="nums">Total <span class="font-medium text-ink">{{ teamHoursTotal() }} h</span></span>
+        }
+      </div>
+        @if (coverage().length) {
+          <ul class="mt-3 flex flex-col gap-2">
+            @for (tip of coverage(); track tip.text) {
+              <li class="flex items-start gap-2 rounded-xl px-3 py-2 text-sm" [class]="tip.tone === 'warn' ? 'badge-warn' : 'badge-info'">
+                <mat-icon class="h-5! w-5! shrink-0 text-[20px]!">{{ tip.tone === 'warn' ? 'groups' : 'lightbulb' }}</mat-icon>{{ tip.text }}
+              </li>
+            }
+          </ul>
+        }
+    </section>
 
     <!-- Qué horario manda cada día (el especial que gana o el turno de siempre). -->
     <section class="card mb-4">

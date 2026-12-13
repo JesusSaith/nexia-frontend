@@ -66,6 +66,12 @@
               <div class="min-w-0">
                 <h2 class="card-title">{{ readyToShare() ? 'Completa tu perfil' : 'Antes de compartir' }}</h2>
                 <p class="text-sm text-muted">{{ readyToShare() ? 'Da más confianza a quien te visita.' : 'Para que puedan reservar, falta esto:' }}</p>
+                @if (profileProgress(); as progress) {
+                  @if (progress.total > 0) {
+                    <p class="nums mt-1 text-sm font-medium text-ink">{{ progress.done }} de {{ progress.total }} listos</p>
+                    <span class="mt-1 block h-1.5 w-40 max-w-full overflow-hidden rounded-full bg-line" aria-hidden="true"><span class="block h-full rounded-full bg-accent" [style.width.%]="(progress.done / progress.total) * 100"></span></span>
+                  }
+                }
               </div>
             </div>
             <ul class="mt-2 divide-y divide-line">

@@ -60,7 +60,7 @@
         <button type="button" class="btn btn-ghost" (click)="adding.set(false)">Cancelar</button>
       </div>
       @if (!canAdd()) {
-        <p class="form-missing sm:col-span-3" role="status">Para guardar falta: {{ !newName.trim() ? 'el nombre' : '' }}{{ !newName.trim() && !canPhone() ? ' y ' : '' }}{{ !canPhone() ? 'el teléfono de 10 dígitos' : '' }}. Los campos con <b class="text-(--nx-bad-fg)">*</b> son obligatorios.</p>
+        <p class="form-missing sm:col-span-3" role="status"><span>Para guardar falta: {{ !newName.trim() ? 'el nombre' : '' }}{{ !newName.trim() && !canPhone() ? ' y ' : '' }}{{ !canPhone() ? 'el teléfono de 10 dígitos' : '' }}. Los campos con <b class="text-(--nx-bad-fg)">*</b> son obligatorios.</span></p>
       }
       @if (addError(); as message) {
         <p class="field-error sm:col-span-3" role="alert">{{ message }}</p>
@@ -114,7 +114,7 @@
           <input class="input pl-10!" type="search" placeholder="Nombre o teléfono" [ngModel]="query()" (ngModelChange)="query.set($event)" />
         </label>
         @if (filter() !== 'best' && !inviteMode()) {
-          <select class="input w-auto! max-sm:min-w-0 max-sm:flex-1" aria-label="Ordenar la lista" name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+          <select class="input w-auto! max-sm:min-w-32 max-sm:flex-1" aria-label="Ordenar la lista" name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
             @for (option of sorts; track option.key) {
               <option [value]="option.key">{{ option.label }}</option>
             }
@@ -201,9 +201,6 @@
                   <!-- Línea 1: nombre y etiquetas de estado. -->
                   <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span class="max-w-full truncate text-sm font-medium text-ink">{{ client.full_name }}</span>
-                    @if (client.visit_count === 0) {
-                      <span class="badge badge-info">Aún sin visitas</span>
-                    }
                     @if (!hasPhone(client)) {
                       <span class="badge badge-neutral">Sin celular</span>
                     }
@@ -221,8 +218,8 @@
                     }
                   </span>
                   <!-- Línea 2: teléfono (desde pantalla chica-mediana) y cuándo vino o vendrá. Sin columnas vacías. -->
-                  <span class="mt-0.5 block truncate text-sm text-muted">
-                    <span class="nums">{{ client.phone }} · </span>
+                  <span class="mt-0.5 block text-sm text-muted max-sm:whitespace-normal sm:truncate">
+                    <span class="nums max-sm:block">{{ client.phone }}<span class="max-sm:hidden"> · </span></span>
                     @if (filter() === 'birthday') {
                       <span class="text-(--nx-info-fg)">{{ birthdayLabel(client) }}</span>
                     } @else if (client.next_visit) {
@@ -245,7 +242,7 @@
                 }
               </button>
               @if (client.visit_count === 0 && hasPhone(client) && !selecting() && !inviteMode()) {
-                <button type="button" class="btn btn-secondary hidden shrink-0 sm:inline-flex" [attr.aria-label]="'Agendar cita a ' + client.full_name" (click)="schedule(client)">
+                <button type="button" class="btn btn-ghost hidden shrink-0 sm:inline-flex" [attr.aria-label]="'Agendar cita a ' + client.full_name" (click)="schedule(client)">
                   <mat-icon>event</mat-icon>
                   Agendar
                 </button>
@@ -348,7 +345,7 @@
             <div><dt class="text-muted">Pide más</dt><dd class="truncate font-medium text-ink">{{ info.service }}</dd></div>
           }
           @if (info.staff) {
-            <div><dt class="text-muted">La atiende</dt><dd class="truncate font-medium text-ink">{{ info.staff }}</dd></div>
+            <div><dt class="text-muted">Atiende</dt><dd class="truncate font-medium text-ink">{{ info.staff }}</dd></div>
           }
           @if (info.ticket) {
             <div><dt class="text-muted">Ticket promedio</dt><dd class="nums font-medium text-ink">{{ spent(info.ticket) }}</dd></div>

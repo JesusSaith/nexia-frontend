@@ -42,6 +42,11 @@ export class BusinessPageComponent {
   protected readonly readiness = signal<Readiness | null>(null);
   protected readonly readyToShare = computed(() => this.readiness()?.can_book ?? false);
   /** Lo que falta, cada paso con su enlace (sin "comparte tu enlace": ese paso es esta pantalla). */
+  /** Cuántos pasos del perfil ya están listos, para mostrar "4 de 6". */
+  protected readonly profileProgress = computed(() => {
+    const steps = (this.readiness()?.steps ?? []).filter((step) => step.key !== 'share');
+    return { done: steps.filter((step) => step.done).length, total: steps.length };
+  });
   protected readonly gaps = computed(() => (this.readiness()?.steps ?? []).filter((step) => !step.done && step.key !== 'share'));
 
   // Presencia: reservas por la página este mes, % que llega sola y calificación

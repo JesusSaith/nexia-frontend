@@ -756,6 +756,21 @@ export class AgendaPageComponent {
       const serviceId = this.serviceId();
       this.loadAppointments(range, staffId, serviceId);
     });
+    // Semana en celular: abre con hoy a la vista (las horas quedan fijas a la izquierda).
+    effect(() => {
+      if (typeof window === 'undefined' || window.innerWidth >= 768 || this.currentView() !== 'week') {
+        return;
+      }
+      const today = toInputDate(new Date());
+      const index = this.weekDays().findIndex((day) => toInputDate(day) === today);
+      setTimeout(() => {
+        const box = document.getElementById('semana-scroll');
+        if (box) {
+          const column = (box.scrollWidth - 56) / 7;
+          box.scrollLeft = index > 0 ? index * column : 0;
+        }
+      }, 60);
+    });
     this.blockForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.blockTick.update((count) => count + 1));
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.formTick.update((count) => count + 1);
@@ -1335,8 +1350,11 @@ export class AgendaPageComponent {
       const amount = item.deposit_amount ? ` $${item.deposit_amount}` : '';
       if (created && !Number.isNaN(created.getTime())) {
         const left = created.getTime() + this.holdHours() * 3_600_000 - this.clock.nowMs();
+        if (left <= 0) {
+          return `Anticipo${amount} · venció`;
+        }
         if (left < 3_600_000) {
-          return `Anticipo${amount} · ${Math.max(0, Math.round(left / 60000))} min`;
+          return `Anticipo${amount} · ${Math.max(1, Math.round(left / 60000))} min`;
         }
       }
       return `Anticipo${amount}`;
@@ -2370,6 +2388,21 @@ export class AgendaPageComponent {
         day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
       } else {
         minutes = Math.max(next, 9 * 60);
+      }
+    }
+    // Un día que se vio "a futuro" y nadie atiende (domingo cerrado, por ejemplo) no se propone: se salta al siguiente día con turno.
+    if (day >= startOfDay(now)) {
+      const ids = this.staffId() !== null ? [this.staffId() as number] : this.visibleStaff().map((member) => member.id);
+      for (let hop = 0; hop < 7 && ids.length; hop++) {
+        const day0 = new Date(day.getFullYear(), day.getMonth(), day.getDate() + hop);
+        const starts = ids.map((id) => this.workingWindow(id, day0)?.start).filter((start): start is number => start !== undefined);
+        if (starts.length) {
+          if (hop > 0) {
+            day = day0;
+            minutes = Math.min(...starts);
+          }
+          break;
+        }
       }
     }
     this.openCreateAt(day, minutes, this.staffId() ?? undefined);
