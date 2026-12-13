@@ -984,7 +984,7 @@ export class Customers {
     if (!row.last_contact_at) {
       return '';
     }
-    const verb = row.last_contact_kind === 'felicitar' ? 'Felicitado' : row.last_contact_kind === 'otro' ? 'Contactado' : 'Invitado';
+    const verb = row.last_contact_kind === 'felicitar' ? 'Felicitación enviada' : row.last_contact_kind === 'otro' ? 'Mensaje enviado' : 'Invitación enviada';
     const days = this.ago(row.last_contact_at.slice(0, 10));
     return `${verb} ${days === 'Hoy' ? 'hoy' : days === 'Ayer' ? 'ayer' : days.toLowerCase()}`;
   }

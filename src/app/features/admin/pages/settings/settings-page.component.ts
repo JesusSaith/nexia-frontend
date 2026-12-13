@@ -33,13 +33,13 @@ type SectionId = 'negocio' | 'apariencia' | 'reservas' | 'anticipo' | 'promocion
 
 const SECTIONS: readonly { id: SectionId; label: string; icon: string; short?: string }[] = [
   { id: 'negocio', label: 'Tu negocio', icon: 'storefront' },
-  { id: 'apariencia', label: 'Apariencia', icon: 'palette' },
   { id: 'reservas', label: 'Reglas de reserva', icon: 'event_available' },
   { id: 'anticipo', label: 'Anticipo y pagos', icon: 'payments' },
+  { id: 'pausa', label: 'Pausa, vacaciones y festivos', short: 'Pausa y cierres', icon: 'beach_access' },
   { id: 'promociones', label: 'Promociones', icon: 'sell' },
   { id: 'mensajes', label: 'Mensajes de WhatsApp', short: 'Mensajes', icon: 'chat' },
-  { id: 'pausa', label: 'Pausa, vacaciones y festivos', short: 'Pausa y cierres', icon: 'beach_access' },
   { id: 'avisos', label: 'Avisos por correo', icon: 'mark_email_unread' },
+  { id: 'apariencia', label: 'Apariencia', icon: 'palette' },
   { id: 'privacidad', label: 'Privacidad y datos', icon: 'shield' },
 ];
 
@@ -137,7 +137,7 @@ export class SettingsPageComponent {
   protected readonly isLoading = signal(true);
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly openSections = signal<ReadonlySet<SectionId>>(new Set(['negocio']));
+  protected readonly openSections = signal<ReadonlySet<SectionId>>(new Set([]));
   protected readonly bookingUrl = signal<string | null>(null);
   protected readonly privacyUrl = signal<string | null>(null);
 

@@ -1,4 +1,4 @@
-<section>
+<section class="max-lg:pb-24">
   @if (previewUrl(); as src) {
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" (click)="previewUrl.set(null)">
       <div class="flex max-h-[92vh] w-full max-w-5xl flex-col gap-3 rounded-2xl bg-surface p-4" (click)="$event.stopPropagation()">
@@ -267,9 +267,9 @@
           }
     }
     @case ('week') {
-      <div class="max-w-full min-w-0 overflow-auto rounded border border-line bg-surface">
-        <div class="grid min-w-[720px] gap-x-1.5" style="grid-template-columns: 3.5rem repeat(7, minmax(5.5rem, 1fr))">
-          <div class="border-b border-line"></div>
+      <div id="semana-scroll" class="max-w-full min-w-0 overflow-auto rounded border border-line bg-surface">
+        <div class="grid min-w-[720px] gap-x-1.5 md:min-w-0 md:[--wk-col:4rem]" style="grid-template-columns: 3.5rem repeat(7, minmax(var(--wk-col, 5.5rem), 1fr))">
+          <div class="sticky left-0 z-[15] border-b border-line bg-surface"></div>
           @for (day of weekDays(); track dayKey(day)) {
             <button type="button" class="w-full border-b border-l border-line px-2 py-2 text-center" (click)="selectDay(day)">
               <div class="text-xs text-muted">{{ weekdayName(day) }}</div>
@@ -410,18 +410,18 @@
       }
       <div class="mt-auto border-t border-line pt-4">
         <p class="card-title">Compartir disponibilidad</p>
-        <div class="mt-1 flex flex-col">
-          <button type="button" class="btn btn-ghost w-full justify-start" [disabled]="exporting()" (click)="exportMonth()">
+        <div class="mt-2 grid grid-cols-3 gap-2">
+          <button type="button" class="btn btn-secondary flex-col !h-auto gap-0.5 py-2 text-xs" [disabled]="exporting()" (click)="exportMonth()">
             <mat-icon>image</mat-icon>
-            {{ exporting() ? 'Preparando…' : 'Imagen del mes' }}
+            {{ exporting() ? 'Preparando…' : 'Imagen' }}
           </button>
-          <button type="button" class="btn btn-ghost w-full justify-start" (click)="copyBooking()">
+          <button type="button" class="btn btn-secondary flex-col !h-auto gap-0.5 py-2 text-xs" (click)="copyBooking()">
             <mat-icon>{{ linkCopied() ? 'check' : 'link' }}</mat-icon>
-            {{ linkCopied() ? 'Copiado' : 'Copiar enlace' }}
+            {{ linkCopied() ? 'Copiado' : 'Enlace' }}
           </button>
-          <a class="btn btn-ghost w-full justify-start" [href]="whatsappHref()" target="_blank" rel="noopener">
+          <a class="btn btn-secondary flex-col !h-auto gap-0.5 py-2 text-xs" [href]="whatsappHref()" target="_blank" rel="noopener">
             <mat-icon>chat</mat-icon>
-            Enviar por WhatsApp
+            WhatsApp
           </a>
         </div>
       </div>
@@ -432,7 +432,7 @@
 
 <!-- Columna de horas de Semana y Día, con la marca de "ahora". -->
 <ng-template #gutter>
-  <div class="relative" [style.height.px]="gridHeight()">
+  <div class="sticky left-0 z-[15] bg-surface" [style.height.px]="gridHeight()">
     @for (slot of slots(); track slot) {
       @if (slot % 60 === 0) {
         <span class="nums absolute right-1 -translate-y-1/2 text-xs text-muted" [style.top.px]="hourTop(slot)">
@@ -487,8 +487,8 @@
     @if (stateMark(item); as state) {
       <mat-icon class="absolute top-0.5 right-0.5 h-4! w-4! text-[14px]! {{ state.cls }}" [attr.title]="state.label">{{ state.icon }}</mat-icon>
     }
-    <span class="nums block truncate pr-4 font-medium">{{ formatTime(item.starts_at) }}{{ view === 'day' ? ' ' + item.service_name : '' }}</span>
-    <span class="block truncate">{{ item.client_name }}</span>
+    <span class="nums block whitespace-nowrap font-medium" [class.pr-4]="view === 'day' || !!stateMark(item)" [class.truncate]="view === 'day'">{{ formatTime(item.starts_at) }}{{ view === 'day' ? ' ' + item.service_name : '' }}</span>
+    <span class="block break-words" [class.truncate]="view === 'day'" [class.line-clamp-1]="view !== 'day'">{{ item.client_name }}</span>
     @if (mark(item); as label) {
       @if (label !== 'Confirmó') {
         <span class="badge badge-warn mt-0.5 h-5! max-w-full overflow-hidden whitespace-nowrap px-1.5! text-xs!">{{ label }}</span>
@@ -1143,15 +1143,15 @@
       <button type="button" class="btn btn-ghost w-11! px-0!" aria-label="Cerrar" (click)="requestClose()" [disabled]="isSaving()">
         <mat-icon>close</mat-icon>
       </button>
-      <h2 class="text-lg font-semibold">{{ editingId() !== null ? 'Editar ' + copy.text().visit.toLowerCase() : pastVisit() ? 'Registrar servicio realizado' : 'Nueva ' + copy.text().visit.toLowerCase() }}</h2>
-      <button type="submit" class="btn btn-primary" [disabled]="isSaving() || missing().length > 0 || pastSplitBad()">
-        {{ isSaving() ? 'Guardando…' : editingId() !== null ? 'Guardar cambios' : pastVisit() ? 'Registrar servicio' : 'Guardar' }}
+      <h2 class="min-w-0 flex-1 truncate px-1 text-center text-base font-semibold sm:px-2 sm:text-lg">{{ editingId() !== null ? 'Editar ' + copy.text().visit.toLowerCase() : pastVisit() ? 'Servicio realizado' : 'Nueva ' + copy.text().visit.toLowerCase() }}</h2>
+      <button type="submit" class="btn btn-primary shrink-0" [disabled]="isSaving() || missing().length > 0 || pastSplitBad()">
+        {{ isSaving() ? 'Guardando…' : editingId() !== null ? 'Guardar cambios' : pastVisit() ? 'Registrar' : 'Guardar' }}
       </button>
     </header>
-    <div class="grid gap-6 overflow-y-auto p-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 overflow-y-auto overflow-x-hidden p-5 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div class="contents lg:flex lg:flex-col lg:gap-3">
         @if (missing().length > 0) {
-          <p class="form-missing" role="status"><mat-icon class="shrink-0 text-muted" aria-hidden="true">info</mat-icon><span>Para guardar falta: {{ missing().join(', ') }}. Los campos con <b class="text-(--nx-bad-fg)">*</b> son obligatorios.</span></p>
+          <p class="form-missing max-lg:hidden" role="status"><mat-icon class="shrink-0 text-muted" aria-hidden="true">info</mat-icon><span>Para guardar falta: {{ missing().join(', ') }}. Los campos con <b class="text-(--nx-bad-fg)">*</b> son obligatorios.</span></p>
         } @else {
           <p class="form-missing" role="status"><mat-icon class="shrink-0 text-(--nx-ok-fg)" aria-hidden="true">check_circle</mat-icon><span>Todo listo para guardar.</span></p>
         }
@@ -1417,7 +1417,7 @@
             <div class="mt-2 flex flex-col gap-2 rounded-xl bg-accent-soft px-3 py-2 text-sm" role="status">
               <p>{{ dayReason() ?? 'Ese día no hay horas libres.' }}</p>
               @if (nextDay(); as next) {
-                <button type="button" class="btn btn-secondary" (click)="goToNextDay()">Ver el siguiente día libre ({{ dayShort(next) }})</button>
+                <button type="button" class="btn btn-secondary h-auto! min-h-11 whitespace-normal py-2 text-left" (click)="goToNextDay()">Ver el siguiente día libre ({{ dayShort(next) }})</button>
               }
             </div>
           } @else if (selectedBusy()) {

@@ -27,13 +27,13 @@
         }
         <h1 class="font-semibold" [class.text-2xl]="!compact" [class.text-xl]="compact">{{ brand()?.name || 'Reservar ' + copy().visit.toLowerCase() }}</h1>
         @if (!compact && brand()?.description) {
-          <p class="line-clamp-2 text-sm text-ink-soft sm:line-clamp-none">{{ brand()?.description }}</p>
+          <p class="line-clamp-2 text-sm text-ink-soft max-sm:hidden sm:line-clamp-none">{{ brand()?.description }}</p>
         }
         @if (!compact && brand()?.address) {
-          <p class="truncate text-sm text-ink-soft sm:whitespace-normal">{{ brand()?.address }}</p>
+          <p class="truncate text-sm text-ink-soft max-sm:hidden sm:whitespace-normal">{{ brand()?.address }}</p>
         }
         @if (!compact && brand()?.hours?.length) {
-          <p class="line-clamp-2 text-sm text-ink-soft sm:line-clamp-none">Horario: {{ brand()?.hours?.join(' · ') }}</p>
+          <p class="line-clamp-1 text-sm text-ink-soft max-sm:hidden sm:line-clamp-none">Horario: {{ brand()?.hours?.join(' · ') }}</p>
         }
       </div>
     </div>
@@ -41,7 +41,7 @@
       <p class="mx-5 rounded-2xl px-4 py-2 text-sm text-white" style="background: var(--booking-primary, var(--primary))">{{ text }}</p>
     }
     @if (closedLabel(); as label) {
-      <p class="px-5 text-sm" style="color: var(--booking-ink, var(--primary))">Cerramos: {{ label }}.</p>
+      <p class="flex items-center gap-1.5 px-5 text-sm text-ink-soft"><mat-icon class="h-5! w-5! shrink-0 text-[18px]!" aria-hidden="true">event_busy</mat-icon>Cerramos: {{ label }}.</p>
     }
     @if (!compact && (gallery().length || opinions().length || hasPlace() || hasPackages())) {
       <!-- Acciones del negocio: botones grandes y a la vista; el contenido se abre debajo. -->
@@ -91,7 +91,7 @@
       }
     }
     <ng-template #contacts>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-4 pt-1 text-sm">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-3 pt-0 text-sm sm:pb-4 sm:pt-1">
       @if (brand()?.phone) {
         <a class="contact-chip" [href]="businessWhatsapp(brand()!.phone!)" target="_blank" rel="noopener">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true">
@@ -105,7 +105,7 @@
         }
       }
       @if (brand()?.instagram) {
-        <a class="contact-chip" [href]="externalHref(brand()!.instagram!, 'instagram.com')" target="_blank" rel="noopener">
+        <a class="contact-chip contact-chip-extra" [href]="externalHref(brand()!.instagram!, 'instagram.com')" target="_blank" rel="noopener">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true">
             <defs>
               <radialGradient id="ig" cx="30%" cy="110%" r="120%">
@@ -252,9 +252,9 @@
           <div class="grid gap-3 sm:grid-cols-2">
             @for (service of visibleServices(); track service.id) {
               <article class="choice-card service-card relative flex flex-col overflow-hidden" [class.choice-selected]="selectedService()?.id === service.id">
-              <button type="button" class="flex flex-1 flex-col text-left" [attr.aria-pressed]="selectedService()?.id === service.id" (click)="selectService(service)">
+              <button type="button" class="flex flex-1 text-left max-sm:flex-row sm:flex-col" [attr.aria-pressed]="selectedService()?.id === service.id" (click)="selectService(service)">
                 @if (service.image_url) {
-                  <img loading="lazy" decoding="async" class="aspect-video w-full object-cover" [src]="service.image_url" alt="" />
+                  <img loading="lazy" decoding="async" class="aspect-video w-full object-cover max-sm:aspect-auto max-sm:w-24 max-sm:shrink-0 max-sm:self-stretch" [src]="service.image_url" alt="" />
                 }
                 <span class="flex min-w-0 flex-1 flex-col p-4">
                   <span class="flex items-center gap-1 pr-10 font-medium">
@@ -404,8 +404,8 @@
               </button>
             }
             @for (member of staffList(); track member.id) {
-              <article class="choice-card flex flex-col overflow-hidden" [class.choice-selected]="selectedStaff()?.id === member.id">
-              <button type="button" class="flex flex-1 flex-col gap-3 p-4 text-left" (click)="selectStaff(member)">
+              <article class="choice-card relative flex flex-col overflow-hidden" [class.choice-selected]="selectedStaff()?.id === member.id">
+              <button type="button" class="flex flex-1 flex-col gap-3 p-4 pr-14 text-left" [attr.aria-pressed]="selectedStaff()?.id === member.id" (click)="selectStaff(member)">
                 <span class="flex items-center gap-3">
                   @if (member.avatar_url) {
                     <img loading="lazy" decoding="async" [src]="member.avatar_url" [alt]="member.full_name" class="h-14 w-14 shrink-0 rounded-full object-cover" />
@@ -413,7 +413,12 @@
                     <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-canvas text-lg font-medium text-ink-soft">{{ initials(member.full_name) }}</span>
                   }
                   <span class="min-w-0">
-                    <span class="block font-medium">{{ member.full_name }}</span>
+                    <span class="flex items-center gap-1 font-medium">
+                      @if (selectedStaff()?.id === member.id) {
+                        <mat-icon class="h-5! w-5! shrink-0 text-[20px]!" style="color: var(--booking-ink, var(--booking-primary))" aria-hidden="true">check_circle</mat-icon>
+                      }
+                      {{ member.full_name }}
+                    </span>
                     @if (member.role_title) {
                       <span class="block text-sm text-ink-soft">{{ member.role_title }}</span>
                     }
@@ -423,13 +428,9 @@
                   <span class="line-clamp-3 block text-sm text-muted">{{ member.bio }}</span>
                 }
               </button>
-              <div class="flex divide-x divide-line border-t border-line text-sm">
-                <button type="button" class="flex min-h-11 flex-1 items-center justify-center gap-1.5 px-2 text-ink-soft" [style.color]="isFavorite('staff', member.id) ? 'var(--booking-ink, var(--booking-primary))' : null" [attr.aria-pressed]="isFavorite('staff', member.id)" [attr.aria-label]="(isFavorite('staff', member.id) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + member.full_name" (click)="toggleFavorite('staff', member.id)">
-                  <mat-icon [style.font-variation-settings]="isFavorite('staff', member.id) ? '\'FILL\' 1' : null" aria-hidden="true">favorite</mat-icon>
-                  {{ isFavorite('staff', member.id) ? 'En favoritos' : 'Favorito' }}
-                </button>
-                <button type="button" class="flex min-h-11 flex-1 items-center justify-center px-2 font-medium" style="color: var(--booking-ink, var(--booking-primary))" [attr.aria-label]="'Elegir ' + member.full_name" (click)="selectStaff(member)">Elegir</button>
-              </div>
+              <button type="button" class="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-ink-soft shadow-sm" [style.color]="isFavorite('staff', member.id) ? 'var(--booking-ink, var(--booking-primary))' : null" [attr.aria-pressed]="isFavorite('staff', member.id)" [attr.aria-label]="(isFavorite('staff', member.id) ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + member.full_name" (click)="toggleFavorite('staff', member.id)">
+                <mat-icon [style.font-variation-settings]="isFavorite('staff', member.id) ? '\'FILL\' 1' : null" aria-hidden="true">favorite</mat-icon>
+              </button>
               </article>
             }
           </div>
@@ -506,6 +507,7 @@
             [class.font-medium]="openDays().includes(dayIso(day))"
             [class.brand-solid]="dayIso(day) === date()"
             [disabled]="day.getMonth() !== dateMonth() || dayIso(day) < minDate || dayIso(day) > maxDate()"
+            [attr.aria-label]="dayAria(day)"
             (click)="pickMonthDay(day)"
           >
             {{ day.getDate() }}
@@ -515,6 +517,8 @@
           </button>
         }
       </div>
+
+      <p class="mt-2 flex items-center gap-1.5 text-xs text-muted"><span class="h-1.5 w-1.5 rounded-full bg-[var(--nx-ok-fg)]" aria-hidden="true"></span>Días con horarios libres</p>
 
       <div id="horas-dia" class="scroll-mt-4"></div>
       @if (resourceList().length) {
@@ -1094,16 +1098,15 @@
     <!-- Resumen fijo: el cliente siempre ve qué está reservando y tiene el botón a la mano. -->
     <div class="booking-bar" [class.booking-bar-hide]="step() === 3" role="region" aria-label="Resumen de tu reserva">
       <div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-        <div class="min-w-0 flex-1 text-sm">
-          <p class="flex min-w-0 gap-1 font-medium"><span class="truncate">{{ info.title }}</span><span class="shrink-0 text-muted">· {{ info.detail }}</span></p>
-          @if (info.when && step() !== 3) {
-            <p class="truncate font-medium" style="color: var(--booking-ink, var(--booking-primary))"><span class="first-letter:uppercase">{{ info.whenShort }}</span>@if (info.who) { <span class="text-muted font-normal">· {{ info.who }}</span> }</p>
-          } @else if (info.who) {
-            <p class="truncate text-muted">con {{ info.who }}</p>
+        <div class="min-w-0 flex-1 text-sm" [class.basis-full]="step() > 1">
+          <p class="line-clamp-2 break-words font-medium leading-snug">{{ info.title }}</p>
+          <p class="line-clamp-2 break-words text-muted">{{ info.detail }}@if (info.who) { · con {{ info.who }}}</p>
+          @if (info.when) {
+            <p class="font-medium leading-tight first-letter:uppercase" style="color: var(--booking-ink, var(--booking-primary))">{{ info.whenShort }}</p>
           }
         </div>
         @if (step() > 1) {
-          <button type="button" class="h-11 shrink-0 px-2 text-sm text-ink-soft" [disabled]="isSaving()" (click)="back()">Atrás</button>
+          <button type="button" class="ml-auto h-11 shrink-0 px-2 text-sm text-ink-soft" [disabled]="isSaving()" (click)="back()">Atrás</button>
         }
         @if (step() === 1) {
           <button type="button" class="brand-fill h-11 shrink-0 rounded-full px-5 text-sm font-medium" [class.opacity-60]="!canChooseSchedule()" [attr.aria-disabled]="!canChooseSchedule()" (click)="goToSchedule()">

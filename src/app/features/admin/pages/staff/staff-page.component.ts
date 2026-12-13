@@ -147,6 +147,8 @@ export class StaffPageComponent {
   protected validEmail(value: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
   }
+  /** Quien atiende va primero; las personas inactivas, al final. */
+  protected readonly orderedStaff = computed(() => [...this.staff()].sort((a, b) => Number(b.is_active) - Number(a.is_active)));
   protected readonly activeCount = computed(() => this.staff().filter((member) => member.is_active).length);
   protected readonly activeServices = computed(() => this.services().filter((item) => item.is_active && !item.is_hold));
   protected readonly photoPreview = signal<string | null>(null);
@@ -412,7 +414,7 @@ export class StaffPageComponent {
   protected scheduleLabel(staffId: number): string {
     const rows = (this.schedules().get(staffId) ?? []).filter((row) => row.is_active).sort((a, b) => a.day_of_week - b.day_of_week);
     if (!rows.length) {
-      return 'Sin horario propio';
+      return 'Sin horario: no recibe citas';
     }
     const names = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
     const days = rows.map((row) => row.day_of_week);

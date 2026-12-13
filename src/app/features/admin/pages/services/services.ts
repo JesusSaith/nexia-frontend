@@ -1,3 +1,4 @@
+import { formatMinutes } from '@core/appointment-summary';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { pesos } from '@core/money';
@@ -45,6 +46,7 @@ import { PickFieldComponent } from '@shared/components/when-field/when-field';
   templateUrl: './services.html',
 })
 export class ServicesPageComponent {
+  protected readonly formatMinutes = formatMinutes;
   protected readonly copy = inject(BusinessCopy);
   private readonly servicesApi = inject(ServicesService);
   private readonly toasts = inject(Toasts);
@@ -187,12 +189,12 @@ export class ServicesPageComponent {
     const values = [...map.values()].sort((a, b) => a - b);
     const median = values[Math.floor(values.length / 2)];
     if (value === values.at(-1)) {
-      return { text: `Más rentable · ${this.formatPrice(value)}/h`, tone: 'badge-ok' };
+      return { text: `Más rentable · ${this.formatPrice(value)} por hora`, tone: 'badge-ok' };
     }
     if (value < median * 0.6) {
-      return { text: `Deja poco: ${this.formatPrice(value)}/h`, tone: 'badge-warn' };
+      return { text: `Deja menos · ${this.formatPrice(value)} por hora`, tone: 'badge-warn' };
     }
-    return { text: `${this.formatPrice(value)}/h`, tone: 'badge-neutral' };
+    return { text: `${this.formatPrice(value)} por hora`, tone: 'badge-neutral' };
   }
 
   protected readonly dialogTitle = computed(() =>
