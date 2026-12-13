@@ -59,7 +59,7 @@
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-medium">{{ st.spots_left <= 0 ? 'Beta llena · lista de espera' : (st.spots_left === 1 ? 'lugar gratis' : 'lugares gratis') + ' de ' + st.spots_total }}</p>
                 <span class="mt-2 block h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><span class="block h-full rounded-full bg-accent transition-[width] duration-700" [style.width.%]="spotsTakenPct()"></span></span>
-                <p class="mt-1 text-xs text-muted">Beta cerrada · cupo limitado</p>
+                <p class="mt-1 text-xs text-muted">Beta con cupo limitado</p>
               </div>
             </div>
           }
@@ -673,8 +673,8 @@
                 <h3 class="mt-5 text-lg font-semibold">¿Qué tipo de negocio tienes?</h3>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                   @for (k of quizKinds; track k.value) {
-                    <button type="button" class="chip justify-start" [class.chip-on]="quizKind() === k.value" (click)="pickKind(k.value)">
-                      <mat-icon class="h-5! w-5! shrink-0 text-[20px]!" aria-hidden="true">{{ k.icon }}</mat-icon><span class="truncate">{{ k.label }}</span>
+                    <button type="button" class="chip h-auto! min-h-11 justify-start py-2!" [class.chip-on]="quizKind() === k.value" (click)="pickKind(k.value)">
+                      <mat-icon class="h-5! w-5! shrink-0 text-[20px]!" aria-hidden="true">{{ k.icon }}</mat-icon><span class="min-w-0 text-left leading-tight">{{ k.label }}</span>
                     </button>
                   }
                 </div>

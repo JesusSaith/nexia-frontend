@@ -463,7 +463,7 @@ export class LandingPage implements AfterViewInit {
   readonly spotsText = computed(() => {
     const s = this.stats();
     if (!s || s.spots_total <= 0) {
-      return 'Beta cerrada · cupo limitado';
+      return 'Beta con cupo limitado';
     }
     if (s.spots_left <= 0) {
       return 'Beta cerrada · lista de espera';

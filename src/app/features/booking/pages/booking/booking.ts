@@ -142,6 +142,9 @@ export class Booking {
   protected readonly categories = computed(() => {
     const names = new Set<string>();
     for (const service of this.services()) {
+      if (!this.isServed(service)) {
+        continue;
+      }
       const name = service.category?.trim();
       if (name) {
         names.add(name);
@@ -157,9 +160,14 @@ export class Booking {
   protected readonly visibleServices = computed(() => {
     const name = this.categoryFilter();
     const query = this.searchable() ? this.serviceQuery() : '';
-    const rows = this.services().filter((service) => matchesQuery(service, query));
+    const rows = this.services().filter((service) => this.isServed(service) && matchesQuery(service, query));
     return name ? rows.filter((service) => service.category === name) : rows;
   });
+  /** Alguien lo realiza. Un servicio que nadie atiende no se ofrece: el cliente no podría avanzar. */
+  private isServed(service: PublicService): boolean {
+    const members = this.staff();
+    return !members.length || members.some((member) => (member.service_ids ?? []).includes(service.id));
+  }
   protected readonly slug =
     this.route.snapshot.paramMap.get('businessSlug') ??
     this.route.parent?.snapshot.paramMap.get('businessSlug') ??
@@ -169,7 +177,7 @@ export class Booking {
   /** Servicios y personas que marcó como favoritos en este negocio (solo en su navegador). */
   protected readonly favorites = signal(favoritesFor(Booking.readFavorites(), this.slug));
   /** Los favoritos que siguen disponibles, para el atajo de arriba del Paso 1. */
-  protected readonly favoriteServices = computed(() => this.services().filter((service) => !service.is_hold && this.favorites().services.includes(service.id)));
+  protected readonly favoriteServices = computed(() => this.services().filter((service) => this.isServed(service) && !service.is_hold && this.favorites().services.includes(service.id)));
 
   protected readonly step = signal(1);
   protected readonly reached = signal(1);
@@ -623,8 +631,12 @@ export class Booking {
     }
     setTimeout(() => {
       const anchor = document.getElementById('tras-servicio');
-      if (anchor && anchor.getBoundingClientRect().top > window.innerHeight * 0.55) {
-        anchor.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      if (anchor) {
+        const top = anchor.getBoundingClientRect().top;
+        if (top > window.innerHeight * 0.55 && top < window.innerHeight * 1.1) {
+          // Solo si está cerca: deja a quien atiende a media pantalla. Si queda lejos, no se baja: la barra inferior ya muestra la elección.
+          window.scrollBy({ top: top - window.innerHeight * 0.4, behavior: scrollBehavior() });
+        }
       }
     }, 120);
   }
@@ -728,6 +740,12 @@ export class Booking {
       return 'Mañana';
     }
     return new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric' }).format(new Date(`${iso}T12:00:00`));
+  }
+
+  /** Nombre del día para lectores de pantalla: dice si tiene horarios libres. */
+  protected dayAria(day: Date): string {
+    const text = day.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+    return `${text}, ${this.openDays().includes(this.dayIso(day)) ? 'con horarios libres' : 'sin horarios'}`;
   }
 
   /** El siguiente día con horarios (dentro del mes a la vista), para no buscarlo a mano cuando el día elegido está cerrado o lleno. */

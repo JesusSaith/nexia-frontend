@@ -74,6 +74,13 @@
   background: color-mix(in srgb, var(--booking-primary, var(--primary)) 10%, white);
 }
 
+/* En celular el encabezado se mantiene corto: Instagram queda en "Contacto y ubicación". */
+@media (max-width: 639px) {
+  .contact-chip-extra {
+    display: none;
+  }
+}
+
 .contact-chip:hover {
   text-decoration: underline;
 }
