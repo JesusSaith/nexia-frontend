@@ -42,6 +42,8 @@ export class Login {
       nonNullable: true,
       validators: [Validators.required],
     }),
+    // Prendida de entrada: la dueña casi siempre entra desde su celular y no quiere escribir la clave cada día.
+    remember: new FormControl(true, { nonNullable: true }),
   });
 
   private readonly formEvents = toSignal(this.form.events, { initialValue: undefined });

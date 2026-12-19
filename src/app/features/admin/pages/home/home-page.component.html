@@ -30,6 +30,31 @@
       </div>
     </header>
 
+    @if (install.show()) {
+      <!-- Instalar Nexia como app: botón directo si el navegador lo permite; si no, los pasos para ese celular. -->
+      <section class="card mb-4 flex flex-wrap items-center gap-3" aria-label="Instalar Nexia">
+        <span class="sec-icon"><mat-icon>install_mobile</mat-icon></span>
+        <div class="min-w-0 flex-1 basis-56">
+          <p class="font-medium text-ink">Instala Nexia en tu celular</p>
+          @switch (install.mode()) {
+            @case ('native') {
+              <p class="text-sm text-muted">Ábrela desde tu pantalla de inicio, como cualquier otra app.</p>
+            }
+            @case ('ios') {
+              <p class="text-sm text-muted">En Safari toca Compartir y elige «Agregar a inicio».</p>
+            }
+            @default {
+              <p class="text-sm text-muted">En Chrome toca el menú ⋮ y elige «Instalar app» o «Agregar a la pantalla de inicio».</p>
+            }
+          }
+        </div>
+        @if (install.mode() === 'native') {
+          <button type="button" class="btn btn-primary" (click)="install.install()">Instalar</button>
+        }
+        <button type="button" class="btn btn-ghost" (click)="install.dismiss()">Ahora no</button>
+      </section>
+    }
+
     @if (canCustomize() && customizing()) {
       <section id="home-cards" class="card mb-6">
         <h2 class="card-title">Elegir qué ver en Inicio</h2>

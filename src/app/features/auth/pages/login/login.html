@@ -54,9 +54,15 @@
             @if (passwordError()) {
               <p class="field-error">{{ passwordError() }}</p>
             }
-            <button type="button" class="-mt-1 self-end text-sm font-medium text-accent" (click)="setMode('forgot')">
-              ¿Olvidaste tu contraseña?
-            </button>
+            <div class="-mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-ink-soft">
+                <input class="h-4 w-4 shrink-0 accent-(--primary)" type="checkbox" formControlName="remember" />
+                Mantener mi sesión iniciada
+              </label>
+              <button type="button" class="min-h-11 text-sm font-medium text-accent" (click)="setMode('forgot')">
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
           }
 
           @if (errorMessage(); as message) {
