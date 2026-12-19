@@ -3,6 +3,12 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
+// El aviso de instalación puede llegar antes de que cargue el panel: se guarda para InstallAppService.
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  (window as unknown as { __nexiaInstallPrompt?: Event }).__nexiaInstallPrompt = event;
+});
+
 bootstrapApplication(App, appConfig)
   .catch((err) => console.error(err));
 

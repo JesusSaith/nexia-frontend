@@ -31,6 +31,8 @@ export interface InvitationInfo {
 export interface LoginRequest {
   email: string;
   password: string;
+  /** "Mantener mi sesión iniciada": la sesión dura 30 días en lugar de 1. */
+  remember?: boolean;
 }
 
 export interface RegisterRequest {
