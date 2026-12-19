@@ -20,6 +20,7 @@ import { ReadinessStep, SettingsService } from '@core/services/settings.service'
 import { Confirm } from '@shared/components/confirm/confirm';
 import { AppointmentsService } from '@core/services/appointments.service';
 import { AuthService } from '@core/services/auth.service';
+import { InstallAppService } from '@core/services/install-app.service';
 import { Toasts } from '@core/toasts';
 import { BusinessClock } from '@core/business-clock';
 import { BirthdayRow, BookingService, ClientRow, DueClient } from '@core/services/booking.service';
@@ -55,6 +56,7 @@ export class HomePageComponent {
   protected readonly demoLoaded = signal(false);
   protected readonly demoBusy = signal(false);
   /** Novedades: en celular arrancan cerradas para no tapar el día; la dueña las abre si quiere. */
+  protected readonly install = inject(InstallAppService);
   protected readonly newsOpen = signal(false);
 
   private readonly timeFormat = new Intl.DateTimeFormat('es-MX', { hour: 'numeric', minute: '2-digit' });
